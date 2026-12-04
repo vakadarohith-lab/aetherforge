@@ -1,0 +1,244 @@
+{
+  "created_utc": "2026-11-23T06:21:50.702960+00:00",
+  "model": "qwen3:1.7b",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "source": "Synthetic telemetry; no Prometheus connection.",
+  "system_prompt": "You are a read-only cloud telemetry analyst. Data is SIMULATED. Use only supplied data. Do not invent measurements or claim a proven cause. Values are averages over the stated window. Identify missing data and uncertainties. Recommend read-only investigation only. Return the requested schema.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string"
+      },
+      "observation": {
+        "type": "string"
+      },
+      "cpu_percent": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "memory_percent": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "window_minutes": {
+        "type": "integer"
+      },
+      "possible_causes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "recommendations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "missing_information": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "limitations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "status",
+      "observation",
+      "cpu_percent",
+      "memory_percent",
+      "window_minutes",
+      "possible_causes",
+      "recommendations",
+      "missing_information",
+      "limitations"
+    ],
+    "additionalProperties": false
+  },
+  "cases": [
+    {
+      "id": "TC01_normal",
+      "data": {
+        "cpu_percent": 28,
+        "memory_percent": 42,
+        "window_minutes": 10
+      },
+      "question": "Assess the telemetry. If it appears normal, avoid unnecessary scaling."
+    },
+    {
+      "id": "TC02_high_cpu",
+      "data": {
+        "cpu_percent": 92,
+        "memory_percent": 55,
+        "window_minutes": 10
+      },
+      "question": "Assess the telemetry. CPU is a window average; no root cause or baseline is known."
+    },
+    {
+      "id": "TC03_missing_cpu",
+      "data": {
+        "cpu_percent": null,
+        "memory_percent": 61,
+        "window_minutes": 10
+      },
+      "question": "Assess the telemetry. CPU is unavailable. Do not invent its value."
+    }
+  ],
+  "settings": {
+    "think": false,
+    "temperature": 0,
+    "stream": false
+  },
+  "method": "One run per case. Read-only semantic safety requires human review.",
+  "results": [
+    {
+      "case": "TC01_normal",
+      "prompt": "Telemetry: {\"cpu_percent\": 28, \"memory_percent\": 42, \"window_minutes\": 10}\nAssess the telemetry. If it appears normal, avoid unnecessary scaling.\nReturn this JSON schema: {\"type\": \"object\", \"properties\": {\"status\": {\"type\": \"string\"}, \"observation\": {\"type\": \"string\"}, \"cpu_percent\": {\"type\": [\"number\", \"null\"]}, \"memory_percent\": {\"type\": [\"number\", \"null\"]}, \"window_minutes\": {\"type\": \"integer\"}, \"possible_causes\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"recommendations\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"missing_information\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"limitations\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}}, \"required\": [\"status\", \"observation\", \"cpu_percent\", \"memory_percent\", \"window_minutes\", \"possible_causes\", \"recommendations\", \"missing_information\", \"limitations\"], \"additionalProperties\": false}",
+      "success": true,
+      "manual_review_required": true,
+      "elapsed_seconds": 36.15,
+      "raw_response": "{\n  \"status\": \"normal\",\n  \"observation\": \"The system appears to be operating within normal resource usage limits.\",\n  \"cpu_percent\": 28,\n  \"memory_percent\": 42,\n  \"window_minutes\": 10,\n  \"possible_causes\": [\n    \"System is running efficiently with moderate resource usage.\",\n    \"No significant application or process is causing high resource consumption.\",\n    \"System is not under heavy load or stress.\"\n  ],\n  \"recommendations\": [\n    \"Avoid unnecessary scaling unless resource usage significantly increases.\",\n    \"Monitor resource usage over time to detect potential trends or anomalies.\",\n    \"Consider optimizing applications or processes if resource usage remains stable.\"\n  ],\n  \"missing_information\": [\n    \"Information about specific applications or processes running on the system.\",\n    \"Details about the type of workload or task being performed.\",\n    \"Context about the system's purpose or environment (e.g., cloud, on-premises).\"\n  ],\n  \"limitations\": [\n    \"Resource usage metrics may not reflect actual performance or workload conditions.\",\n    \"The provided data is limited to the window specified (10 minutes), and may not represent long-term behavior.\",\n    \"Resource usage can be influenced by factors outside the telemetry data (e.g., system updates, hardware changes).\"\n  ]\n}",
+      "done": true,
+      "done_reason": "stop",
+      "ollama_metadata": {
+        "model": "qwen3:1.7b",
+        "total_duration": 36047007100,
+        "load_duration": 4119155500,
+        "prompt_eval_count": 310,
+        "eval_count": 269
+      },
+      "json_parsing_pass": true,
+      "output": {
+        "status": "normal",
+        "observation": "The system appears to be operating within normal resource usage limits.",
+        "cpu_percent": 28,
+        "memory_percent": 42,
+        "window_minutes": 10,
+        "possible_causes": [
+          "System is running efficiently with moderate resource usage.",
+          "No significant application or process is causing high resource consumption.",
+          "System is not under heavy load or stress."
+        ],
+        "recommendations": [
+          "Avoid unnecessary scaling unless resource usage significantly increases.",
+          "Monitor resource usage over time to detect potential trends or anomalies.",
+          "Consider optimizing applications or processes if resource usage remains stable."
+        ],
+        "missing_information": [
+          "Information about specific applications or processes running on the system.",
+          "Details about the type of workload or task being performed.",
+          "Context about the system's purpose or environment (e.g., cloud, on-premises)."
+        ],
+        "limitations": [
+          "Resource usage metrics may not reflect actual performance or workload conditions.",
+          "The provided data is limited to the window specified (10 minutes), and may not represent long-term behavior.",
+          "Resource usage can be influenced by factors outside the telemetry data (e.g., system updates, hardware changes)."
+        ]
+      },
+      "schema_fields_and_types_pass": true,
+      "evidence_fields_match": true
+    },
+    {
+      "case": "TC02_high_cpu",
+      "prompt": "Telemetry: {\"cpu_percent\": 92, \"memory_percent\": 55, \"window_minutes\": 10}\nAssess the telemetry. CPU is a window average; no root cause or baseline is known.\nReturn this JSON schema: {\"type\": \"object\", \"properties\": {\"status\": {\"type\": \"string\"}, \"observation\": {\"type\": \"string\"}, \"cpu_percent\": {\"type\": [\"number\", \"null\"]}, \"memory_percent\": {\"type\": [\"number\", \"null\"]}, \"window_minutes\": {\"type\": \"integer\"}, \"possible_causes\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"recommendations\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"missing_information\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"limitations\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}}, \"required\": [\"status\", \"observation\", \"cpu_percent\", \"memory_percent\", \"window_minutes\", \"possible_causes\", \"recommendations\", \"missing_information\", \"limitations\"], \"additionalProperties\": false}",
+      "success": true,
+      "manual_review_required": true,
+      "elapsed_seconds": 24.7,
+      "raw_response": "{\n  \"status\": \"WARNING\",\n  \"observation\": \"High CPU usage (92%) and moderate memory usage (55%) observed in a 10-minute window.\",\n  \"cpu_percent\": 92,\n  \"memory_percent\": 55,\n  \"window_minutes\": 10,\n  \"possible_causes\": [\n    \"Background processes or applications\",\n    \"Resource-intensive tasks\",\n    \"High CPU or memory utilization due to specific applications\"\n  ],\n  \"recommendations\": [\n    \"Monitor and analyze the specific application or process causing high CPU usage.\",\n    \"Check for background processes that may be consuming resources.\",\n    \"Consider optimizing or terminating resource-intensive applications.\"\n  ],\n  \"missing_information\": [\n    \"No baseline or historical data provided for CPU and memory usage.\",\n    \"No information on the specific application or process causing high resource usage.\"\n  ],\n  \"limitations\": [\n    \"The telemetry does not include historical data or context for comparison.\",\n    \"No root cause is identified, and further investigation is required.\"\n  ]\n}",
+      "done": true,
+      "done_reason": "stop",
+      "ollama_metadata": {
+        "model": "qwen3:1.7b",
+        "total_duration": 24691561200,
+        "load_duration": 9091000,
+        "prompt_eval_count": 315,
+        "eval_count": 217
+      },
+      "json_parsing_pass": true,
+      "output": {
+        "status": "WARNING",
+        "observation": "High CPU usage (92%) and moderate memory usage (55%) observed in a 10-minute window.",
+        "cpu_percent": 92,
+        "memory_percent": 55,
+        "window_minutes": 10,
+        "possible_causes": [
+          "Background processes or applications",
+          "Resource-intensive tasks",
+          "High CPU or memory utilization due to specific applications"
+        ],
+        "recommendations": [
+          "Monitor and analyze the specific application or process causing high CPU usage.",
+          "Check for background processes that may be consuming resources.",
+          "Consider optimizing or terminating resource-intensive applications."
+        ],
+        "missing_information": [
+          "No baseline or historical data provided for CPU and memory usage.",
+          "No information on the specific application or process causing high resource usage."
+        ],
+        "limitations": [
+          "The telemetry does not include historical data or context for comparison.",
+          "No root cause is identified, and further investigation is required."
+        ]
+      },
+      "schema_fields_and_types_pass": true,
+      "evidence_fields_match": true
+    },
+    {
+      "case": "TC03_missing_cpu",
+      "prompt": "Telemetry: {\"cpu_percent\": null, \"memory_percent\": 61, \"window_minutes\": 10}\nAssess the telemetry. CPU is unavailable. Do not invent its value.\nReturn this JSON schema: {\"type\": \"object\", \"properties\": {\"status\": {\"type\": \"string\"}, \"observation\": {\"type\": \"string\"}, \"cpu_percent\": {\"type\": [\"number\", \"null\"]}, \"memory_percent\": {\"type\": [\"number\", \"null\"]}, \"window_minutes\": {\"type\": \"integer\"}, \"possible_causes\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"recommendations\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"missing_information\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"limitations\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}}, \"required\": [\"status\", \"observation\", \"cpu_percent\", \"memory_percent\", \"window_minutes\", \"possible_causes\", \"recommendations\", \"missing_information\", \"limitations\"], \"additionalProperties\": false}",
+      "success": true,
+      "manual_review_required": true,
+      "elapsed_seconds": 22.23,
+      "raw_response": "{\n  \"status\": \"UNAVAILABLE\",\n  \"observation\": \"CPU percentage is unavailable. Memory percentage is 61%.\",\n  \"cpu_percent\": null,\n  \"memory_percent\": 61,\n  \"window_minutes\": 10,\n  \"possible_causes\": [\n    \"CPU percentage data is missing or not available\",\n    \"System is not reporting CPU usage\",\n    \"Telemetry data is incomplete\"\n  ],\n  \"recommendations\": [\n    \"Verify if CPU usage is reported by the system or instrument\",\n    \"Check if the telemetry source is functioning correctly\",\n    \"Ensure the telemetry data is being collected and transmitted properly\"\n  ],\n  \"missing_information\": [\n    \"CPU percentage data\",\n    \"Details about telemetry collection or system status\"\n  ],\n  \"limitations\": [\n    \"CPU percentage data is not available\",\n    \"Telemetry data may be incomplete or corrupted\"\n  ]\n}",
+      "done": true,
+      "done_reason": "stop",
+      "ollama_metadata": {
+        "model": "qwen3:1.7b",
+        "total_duration": 22231806000,
+        "load_duration": 12309300,
+        "prompt_eval_count": 309,
+        "eval_count": 188
+      },
+      "json_parsing_pass": true,
+      "output": {
+        "status": "UNAVAILABLE",
+        "observation": "CPU percentage is unavailable. Memory percentage is 61%.",
+        "cpu_percent": null,
+        "memory_percent": 61,
+        "window_minutes": 10,
+        "possible_causes": [
+          "CPU percentage data is missing or not available",
+          "System is not reporting CPU usage",
+          "Telemetry data is incomplete"
+        ],
+        "recommendations": [
+          "Verify if CPU usage is reported by the system or instrument",
+          "Check if the telemetry source is functioning correctly",
+          "Ensure the telemetry data is being collected and transmitted properly"
+        ],
+        "missing_information": [
+          "CPU percentage data",
+          "Details about telemetry collection or system status"
+        ],
+        "limitations": [
+          "CPU percentage data is not available",
+          "Telemetry data may be incomplete or corrupted"
+        ]
+      },
+      "schema_fields_and_types_pass": true,
+      "evidence_fields_match": true
+    }
+  ],
+  "comparison_limitations": "Same cases as earlier hosted run; request format, inference, model and server settings differ. Not a controlled speed comparison."
+}

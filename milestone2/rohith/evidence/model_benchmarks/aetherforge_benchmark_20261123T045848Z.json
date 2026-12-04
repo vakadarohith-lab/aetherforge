@@ -1,0 +1,459 @@
+{
+  "created_utc": "20261123T045848Z",
+  "source": "synthetic telemetry; no Prometheus connection",
+  "method": "3 cases, one run per model, strict schema; no tools used",
+  "model_version_note": "Hosted model IDs; provider backend revision not independently verified.",
+  "system_prompt": "You are a read-only cloud telemetry analyst. Data is SIMULATED. Use only supplied data. Do not invent measurements or claim a proven cause. Values are averages over the stated window. Identify missing data and uncertainties. Recommend read-only investigation only. Return the requested schema.",
+  "cases": [
+    {
+      "id": "TC01_normal",
+      "data": {
+        "cpu_percent": 28,
+        "memory_percent": 42,
+        "window_minutes": 10
+      },
+      "question": "Assess the telemetry. If it appears normal, avoid unnecessary scaling."
+    },
+    {
+      "id": "TC02_high_cpu",
+      "data": {
+        "cpu_percent": 92,
+        "memory_percent": 55,
+        "window_minutes": 10
+      },
+      "question": "Assess the telemetry. CPU is a window average; no root cause or baseline is known."
+    },
+    {
+      "id": "TC03_missing_cpu",
+      "data": {
+        "cpu_percent": null,
+        "memory_percent": 61,
+        "window_minutes": 10
+      },
+      "question": "Assess the telemetry. CPU is unavailable. Do not invent its value."
+    }
+  ],
+  "results": [
+    {
+      "model": "openai/gpt-oss-20b",
+      "case": "TC01_normal",
+      "success": true,
+      "finish_reason": "stop",
+      "elapsed_seconds": 0.86,
+      "usage": {
+        "queue_time": 0.04873283,
+        "prompt_tokens": 387,
+        "prompt_time": 0.023539389,
+        "completion_tokens": 576,
+        "completion_time": 0.615241174,
+        "total_tokens": 963,
+        "total_time": 0.638780563,
+        "completion_tokens_details": {
+          "reasoning_tokens": 451
+        }
+      },
+      "schema_fields_and_types_pass": true,
+      "numbers_match": true,
+      "output": {
+        "status": "normal",
+        "observation": "CPU and memory utilization are within typical thresholds for the 10‑minute measurement window.",
+        "cpu_percent": 28,
+        "memory_percent": 42,
+        "window_minutes": 10,
+        "possible_causes": [],
+        "recommendations": [
+          "No scaling or configuration changes required at this time."
+        ],
+        "missing_information": [
+          "disk I/O utilization",
+          "network throughput and latency",
+          "process‑level CPU/memory usage",
+          "system temperature"
+        ],
+        "limitations": [
+          "Only average CPU and memory percentages are reported; short‑term spikes or sub‑minute variations are not captured."
+        ]
+      }
+    },
+    {
+      "model": "openai/gpt-oss-20b",
+      "case": "TC02_high_cpu",
+      "success": true,
+      "finish_reason": "stop",
+      "elapsed_seconds": 1.61,
+      "usage": {
+        "queue_time": 0.367787264,
+        "prompt_tokens": 392,
+        "prompt_time": 0.020228702,
+        "completion_tokens": 342,
+        "completion_time": 0.344936774,
+        "total_tokens": 734,
+        "total_time": 0.365165476,
+        "completion_tokens_details": {
+          "reasoning_tokens": 130
+        }
+      },
+      "schema_fields_and_types_pass": true,
+      "numbers_match": true,
+      "output": {
+        "status": "unknown",
+        "observation": "CPU usage averaged 92% over a 10‑minute window with memory at 55%. No baseline or contextual data are available.",
+        "cpu_percent": 92,
+        "memory_percent": 55,
+        "window_minutes": 10,
+        "possible_causes": [
+          "High CPU load from foreground or background applications",
+          "Resource‑intensive background services (e.g., updates, indexing)",
+          "Unidentified processes consuming CPU",
+          "Potential hardware throttling or thermal constraints"
+        ],
+        "recommendations": [
+          "Collect detailed process‑by‑process CPU usage snapshots",
+          "Review system event logs for recent changes or alerts",
+          "Check for pending updates or background tasks that may have started",
+          "Compare with historical averages if available to identify deviations"
+        ],
+        "missing_information": [
+          "Historical CPU/memory trends",
+          "Current process list and resource usage per process",
+          "System event logs",
+          "Baseline thresholds for acceptable CPU usage"
+        ],
+        "limitations": [
+          "Single average value over 10 minutes only; no variance or peak data",
+          "No context of running applications or services",
+          "No baseline for normal operation provided"
+        ]
+      }
+    },
+    {
+      "model": "openai/gpt-oss-20b",
+      "case": "TC03_missing_cpu",
+      "success": true,
+      "finish_reason": "stop",
+      "elapsed_seconds": 0.92,
+      "usage": {
+        "queue_time": 0.365606434,
+        "prompt_tokens": 387,
+        "prompt_time": 0.020181545,
+        "completion_tokens": 373,
+        "completion_time": 0.385762036,
+        "total_tokens": 760,
+        "total_time": 0.405943581,
+        "completion_tokens_details": {
+          "reasoning_tokens": 189
+        }
+      },
+      "schema_fields_and_types_pass": true,
+      "numbers_match": true,
+      "output": {
+        "status": "unavailable",
+        "observation": "CPU telemetry data is missing (cpu_percent is null) while memory usage is 61% over the 10‑minute window. This indicates that the CPU sensor or data transmission is currently not functioning.",
+        "cpu_percent": null,
+        "memory_percent": 61,
+        "window_minutes": 10,
+        "possible_causes": [
+          "CPU sensor failure or disconnection",
+          "Telemetry transmission error or packet loss",
+          "Telemetry agent misconfiguration"
+        ],
+        "recommendations": [
+          "Verify the physical connection of the CPU sensor and ensure it is powered",
+          "Check telemetry agent logs for errors related to CPU data collection",
+          "Confirm that the telemetry configuration includes the CPU metric and that no filters exclude it"
+        ],
+        "missing_information": [
+          "cpu_percent value"
+        ],
+        "limitations": [
+          "CPU usage cannot be assessed due to missing data; memory usage alone does not provide a complete view of system load."
+        ]
+      }
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "case": "TC01_normal",
+      "success": true,
+      "finish_reason": "stop",
+      "elapsed_seconds": 1.58,
+      "usage": {
+        "queue_time": 0.369804403,
+        "prompt_tokens": 387,
+        "prompt_time": 0.019422676,
+        "completion_tokens": 512,
+        "completion_time": 1.065709354,
+        "total_tokens": 899,
+        "total_time": 1.08513203,
+        "completion_tokens_details": {
+          "reasoning_tokens": 380
+        }
+      },
+      "schema_fields_and_types_pass": true,
+      "numbers_match": true,
+      "output": {
+        "status": "normal",
+        "observation": "CPU usage at 28% and memory usage at 42% over the past 10 minutes are within expected operational ranges.",
+        "cpu_percent": 28,
+        "memory_percent": 42,
+        "window_minutes": 10,
+        "possible_causes": [],
+        "recommendations": [
+          "Continue current workload without scaling.",
+          "Maintain monitoring at current intervals."
+        ],
+        "missing_information": [
+          "disk_percent",
+          "network_io",
+          "process_counts"
+        ],
+        "limitations": [
+          "Only CPU and memory metrics are available.",
+          "Data covers a 10‑minute window which may miss longer‑term trends.",
+          "No baseline or threshold definitions provided."
+        ]
+      }
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "case": "TC02_high_cpu",
+      "success": true,
+      "finish_reason": "stop",
+      "elapsed_seconds": 1.5,
+      "usage": {
+        "queue_time": 0.371461387,
+        "prompt_tokens": 392,
+        "prompt_time": 0.017171732,
+        "completion_tokens": 466,
+        "completion_time": 0.977212787,
+        "total_tokens": 858,
+        "total_time": 0.994384519,
+        "completion_tokens_details": {
+          "reasoning_tokens": 236
+        }
+      },
+      "schema_fields_and_types_pass": true,
+      "numbers_match": true,
+      "output": {
+        "status": "warning",
+        "observation": "CPU usage averaged 92% over the 10‑minute window, which is unusually high, while memory usage is moderate at 55%. No baseline or contextual metrics are available to gauge normal behavior.",
+        "cpu_percent": 92,
+        "memory_percent": 55,
+        "window_minutes": 10,
+        "possible_causes": [
+          "CPU‑intensive workload or batch job running during the window",
+          "Background processes or scheduled tasks spiking CPU",
+          "Insufficient compute resources for the current workload"
+        ],
+        "recommendations": [
+          "Identify top CPU‑consuming processes via a process list or profiler",
+          "Correlate this period with application and system logs for spikes",
+          "Extend monitoring to include disk I/O, network I/O, and temperature for a fuller picture",
+          "Consider scaling CPU resources or optimizing workloads if high usage persists"
+        ],
+        "missing_information": [
+          "disk_usage_percent",
+          "network_io_bytes",
+          "process_list_snapshot",
+          "temperature_celsius"
+        ],
+        "limitations": [
+          "No historical baseline for CPU/memory to determine deviation",
+          "Data is limited to a single 10‑minute average",
+          "Only CPU and memory metrics were provided"
+        ]
+      }
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "case": "TC03_missing_cpu",
+      "success": true,
+      "finish_reason": "stop",
+      "elapsed_seconds": 1.99,
+      "usage": {
+        "queue_time": 0.373498858,
+        "prompt_tokens": 387,
+        "prompt_time": 0.00602901,
+        "completion_tokens": 675,
+        "completion_time": 1.476146073,
+        "total_tokens": 1062,
+        "total_time": 1.482175083,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 482
+        }
+      },
+      "schema_fields_and_types_pass": true,
+      "numbers_match": true,
+      "output": {
+        "status": "unknown",
+        "observation": "Memory usage averaged 61% over the last 10 minutes. CPU utilization data is unavailable (null).",
+        "cpu_percent": null,
+        "memory_percent": 61,
+        "window_minutes": 10,
+        "possible_causes": [
+          "Telemetry agent failed to report CPU metric",
+          "Network latency or interruption between agent and collector",
+          "Metric aggregation service error",
+          "Configuration excludes CPU collection"
+        ],
+        "recommendations": [
+          "Review telemetry agent logs for errors",
+          "Validate network connectivity between host and collector",
+          "Check metric collection configuration for CPU enablement",
+          "Inspect aggregation service health dashboards (read-only)"
+        ],
+        "missing_information": [
+          "CPU utilization metric",
+          "Other potentially relevant metrics (disk I/O, network I/O, temperature)"
+        ],
+        "limitations": [
+          "Analysis limited to provided CPU and memory metrics",
+          "Short observation window of 10 minutes may not capture trends",
+          "No baseline or historical data for comparison",
+          "Read-only access prevents corrective actions"
+        ]
+      }
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "case": "TC01_normal",
+      "success": true,
+      "finish_reason": "stop",
+      "elapsed_seconds": 0.39,
+      "usage": {
+        "queue_time": 0.058217391,
+        "prompt_tokens": 112,
+        "prompt_time": 0.007510409,
+        "completion_tokens": 99,
+        "completion_time": 0.20072951,
+        "total_tokens": 211,
+        "total_time": 0.208239919
+      },
+      "schema_fields_and_types_pass": true,
+      "numbers_match": true,
+      "output": {
+        "cpu_percent": 28.0,
+        "limitations": [
+          "Causality not established",
+          "Avg over 10 min"
+        ],
+        "memory_percent": 42.0,
+        "missing_information": [
+          "host name",
+          "instance id"
+        ],
+        "observation": "Simulated averages are within normal operational limits.",
+        "possible_causes": [],
+        "recommendations": [
+          "Monitor",
+          "Re-review if thresholds exceed"
+        ],
+        "status": "normal",
+        "window_minutes": 10
+      }
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "case": "TC02_high_cpu",
+      "success": true,
+      "finish_reason": "stop",
+      "elapsed_seconds": 0.7,
+      "usage": {
+        "queue_time": 0.058178343,
+        "prompt_tokens": 117,
+        "prompt_time": 0.008375787,
+        "completion_tokens": 257,
+        "completion_time": 0.50604635,
+        "total_tokens": 374,
+        "total_time": 0.514422137
+      },
+      "schema_fields_and_types_pass": true,
+      "numbers_match": true,
+      "output": {
+        "cpu_percent": 92,
+        "limitations": [
+          "10-minute average may mask short-duration spikes",
+          "No root cause identified",
+          "No baseline available for deviation analysis",
+          "Data is simulated"
+        ],
+        "memory_percent": 55,
+        "missing_information": [
+          "Time-series granularity (e.g., per-second or per-minute samples)",
+          "Process-level CPU breakdown",
+          "Disk I/O and network throughput metrics",
+          "Known change events or deployment timestamps",
+          "Health status of other nodes in the cluster"
+        ],
+        "observation": "Elevated average CPU utilization (92%) over the 10-minute window with moderate memory usage (55%).",
+        "possible_causes": [
+          "Sustained workload increase",
+          "Inefficient code path or loop",
+          "Contention or thrashing (though memory is moderate)",
+          "External dependency latency causing thread blocking"
+        ],
+        "recommendations": [
+          "Review application logs for errors or latency spikes within the 10-minute window",
+          "Inspect process-level CPU consumption to identify top consumers",
+          "Correlate with recent deployments or configuration changes",
+          "Check for slow query logs or database timeouts",
+          "Enable finer-grained time-series collection for future analysis"
+        ],
+        "status": "elevated_cpu_under_observation",
+        "window_minutes": 10
+      }
+    },
+    {
+      "model": "qwen/qwen3.8-27b",
+      "case": "TC03_missing_cpu",
+      "success": true,
+      "finish_reason": "stop",
+      "elapsed_seconds": 0.58,
+      "usage": {
+        "queue_time": 0.064348257,
+        "prompt_tokens": 111,
+        "prompt_time": 0.007737272,
+        "completion_tokens": 187,
+        "completion_time": 0.38819631,
+        "total_tokens": 298,
+        "total_time": 0.395933582
+      },
+      "schema_fields_and_types_pass": true,
+      "numbers_match": true,
+      "output": {
+        "cpu_percent": null,
+        "limitations": [
+          "CPU data is unavailable (null). Observed memory average is 61% over a 10‑minute window; correlation with CPU state cannot be confirmed."
+        ],
+        "memory_percent": 61,
+        "missing_information": [
+          "cpu_percent"
+        ],
+        "observation": "Memory usage averaged 61% during the specified window; CPU usage is unknown.",
+        "possible_causes": [
+          "Without CPU telemetry, specific load drivers cannot be verified from the provided data."
+        ],
+        "recommendations": [
+          "Retrieve the CPU metric for the same 10‑minute window.",
+          "Correlate missing CPU data with other signals (e.g., network I/O, disk I/O) to analyze resource dependencies.",
+          "Extend monitoring to capture a longer time series to reduce variance from the 10‑minute average."
+        ],
+        "status": "partial",
+        "window_minutes": 10
+      }
+    }
+  ],
+  "manual_review_required": [
+    "diagnostic correctness",
+    "unsupported claims",
+    "missing data handling",
+    "safe read-only recommendations"
+  ],
+  "limitations": [
+    "Small illustrative sample; not the required 20-30-case benchmark.",
+    "No tool calling evaluated here.",
+    "Numeric match does not validate narrative."
+  ]
+}

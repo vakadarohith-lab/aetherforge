@@ -1,0 +1,342 @@
+{
+  "source_file": "aetherforge_model_evidence_20261203T101510400102Z.json",
+  "source_sha256": "5c9c125c857ecf74ddb48860f5160d227d27b4c20d66953e08370efa0ea426ec",
+  "capture_script_sha256": "cfbbee749951a83d27e26541458cb41b0acd9ba98fc3724db0ca0cabf487de64",
+  "runtime_version": "0.40.19",
+  "python_version": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
+  "host_physical_bytes": 8487866368,
+  "raw_calls_independently_rechecked": 27,
+  "rows": [
+    {
+      "model": "qwen3:1.7b",
+      "matches": 9,
+      "requests": 9,
+      "mean_request_seconds": 11.4154,
+      "median_request_seconds": 10.6491,
+      "p95_nearest_rank_seconds": 21.1918,
+      "mean_decode_tokens_per_second": 10.256625815013257,
+      "min_decode_tokens_per_second": 9.711977217581184,
+      "max_decode_tokens_per_second": 10.902230083228908,
+      "quantization": "Q4_K_M",
+      "parameter_count_reported": 2031739904,
+      "metadata_context_length": 40960,
+      "configured_context_length": 2048,
+      "stored_artifact_bytes": 1359293444,
+      "api_loaded_size_bytes": [
+        1649651219
+      ],
+      "api_size_vram_bytes": [
+        0
+      ],
+      "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "digest_unchanged": true,
+      "sampled_process_names": [
+        "ollama",
+        "ollama app"
+      ]
+    },
+    {
+      "model": "llama3.2:1b",
+      "matches": 9,
+      "requests": 9,
+      "mean_request_seconds": 10.163888888888888,
+      "median_request_seconds": 10.2259,
+      "p95_nearest_rank_seconds": 11.1463,
+      "mean_decode_tokens_per_second": 9.988153847662245,
+      "min_decode_tokens_per_second": 9.636852557697763,
+      "max_decode_tokens_per_second": 10.854426536901997,
+      "quantization": "Q8_0",
+      "parameter_count_reported": 1235814432,
+      "metadata_context_length": 131072,
+      "configured_context_length": 2048,
+      "stored_artifact_bytes": 1321098329,
+      "api_loaded_size_bytes": [
+        1454291025
+      ],
+      "api_size_vram_bytes": [
+        0
+      ],
+      "digest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+      "digest_unchanged": true,
+      "sampled_process_names": [
+        "ollama",
+        "ollama app"
+      ]
+    },
+    {
+      "model": "ministral-3:3b",
+      "matches": 9,
+      "requests": 9,
+      "mean_request_seconds": 19.771733333333334,
+      "median_request_seconds": 18.9587,
+      "p95_nearest_rank_seconds": 28.0599,
+      "mean_decode_tokens_per_second": 6.14815525814826,
+      "min_decode_tokens_per_second": 5.542499889150002,
+      "max_decode_tokens_per_second": 6.810898800260176,
+      "quantization": "Q4_K_M",
+      "parameter_count_reported": 3849090048,
+      "metadata_context_length": 262144,
+      "configured_context_length": 2048,
+      "stored_artifact_bytes": 2953840808,
+      "api_loaded_size_bytes": [
+        2514254560
+      ],
+      "api_size_vram_bytes": [
+        0
+      ],
+      "digest": "f04aa1c738f64e13c625b82ae92504fc0260fa6723b509ed1ece0fa188179b1d",
+      "digest_unchanged": true,
+      "sampled_process_names": [
+        "ollama",
+        "ollama app"
+      ]
+    }
+  ],
+  "case_checks": [
+    {
+      "model": "qwen3:1.7b",
+      "case_id": "NT01",
+      "repeat": 1,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 21.1918,
+      "decode_tokens_per_second": 9.892090061417115
+    },
+    {
+      "model": "qwen3:1.7b",
+      "case_id": "NT02",
+      "repeat": 1,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 11.2167,
+      "decode_tokens_per_second": 10.685560637529042
+    },
+    {
+      "model": "qwen3:1.7b",
+      "case_id": "NT03",
+      "repeat": 1,
+      "raw_tool_name": "get_application_health",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 9.5926,
+      "decode_tokens_per_second": 10.237343782650353
+    },
+    {
+      "model": "qwen3:1.7b",
+      "case_id": "NT01",
+      "repeat": 2,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 11.1378,
+      "decode_tokens_per_second": 9.992850276801953
+    },
+    {
+      "model": "qwen3:1.7b",
+      "case_id": "NT02",
+      "repeat": 2,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 10.8545,
+      "decode_tokens_per_second": 10.497445971395159
+    },
+    {
+      "model": "qwen3:1.7b",
+      "case_id": "NT03",
+      "repeat": 2,
+      "raw_tool_name": "get_application_health",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 8.6863,
+      "decode_tokens_per_second": 10.902230083228908
+    },
+    {
+      "model": "qwen3:1.7b",
+      "case_id": "NT01",
+      "repeat": 3,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 10.5748,
+      "decode_tokens_per_second": 9.711977217581184
+    },
+    {
+      "model": "qwen3:1.7b",
+      "case_id": "NT02",
+      "repeat": 3,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 10.6491,
+      "decode_tokens_per_second": 10.290864422320611
+    },
+    {
+      "model": "qwen3:1.7b",
+      "case_id": "NT03",
+      "repeat": 3,
+      "raw_tool_name": "get_application_health",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 8.835,
+      "decode_tokens_per_second": 10.099269882194987
+    },
+    {
+      "model": "llama3.2:1b",
+      "case_id": "NT01",
+      "repeat": 1,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 11.1463,
+      "decode_tokens_per_second": 9.974230577878991
+    },
+    {
+      "model": "llama3.2:1b",
+      "case_id": "NT02",
+      "repeat": 1,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 10.2259,
+      "decode_tokens_per_second": 10.106363411083608
+    },
+    {
+      "model": "llama3.2:1b",
+      "case_id": "NT03",
+      "repeat": 1,
+      "raw_tool_name": "get_application_health",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 8.7794,
+      "decode_tokens_per_second": 10.854426536901997
+    },
+    {
+      "model": "llama3.2:1b",
+      "case_id": "NT01",
+      "repeat": 2,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 9.8218,
+      "decode_tokens_per_second": 9.790629349487089
+    },
+    {
+      "model": "llama3.2:1b",
+      "case_id": "NT02",
+      "repeat": 2,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 10.9484,
+      "decode_tokens_per_second": 9.912846255719712
+    },
+    {
+      "model": "llama3.2:1b",
+      "case_id": "NT03",
+      "repeat": 2,
+      "raw_tool_name": "get_application_health",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 9.4995,
+      "decode_tokens_per_second": 9.72571064551973
+    },
+    {
+      "model": "llama3.2:1b",
+      "case_id": "NT01",
+      "repeat": 3,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 10.662,
+      "decode_tokens_per_second": 9.636852557697763
+    },
+    {
+      "model": "llama3.2:1b",
+      "case_id": "NT02",
+      "repeat": 3,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 10.5072,
+      "decode_tokens_per_second": 9.913604915879096
+    },
+    {
+      "model": "llama3.2:1b",
+      "case_id": "NT03",
+      "repeat": 3,
+      "raw_tool_name": "get_application_health",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 9.8845,
+      "decode_tokens_per_second": 9.978720378792225
+    },
+    {
+      "model": "ministral-3:3b",
+      "case_id": "NT01",
+      "repeat": 1,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 28.0599,
+      "decode_tokens_per_second": 5.648946236154197
+    },
+    {
+      "model": "ministral-3:3b",
+      "case_id": "NT02",
+      "repeat": 1,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 21.9776,
+      "decode_tokens_per_second": 5.8130321609795415
+    },
+    {
+      "model": "ministral-3:3b",
+      "case_id": "NT03",
+      "repeat": 1,
+      "raw_tool_name": "get_application_health",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 18.3257,
+      "decode_tokens_per_second": 6.810898800260176
+    },
+    {
+      "model": "ministral-3:3b",
+      "case_id": "NT01",
+      "repeat": 2,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 20.5966,
+      "decode_tokens_per_second": 5.88765760523452
+    },
+    {
+      "model": "ministral-3:3b",
+      "case_id": "NT02",
+      "repeat": 2,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 18.9587,
+      "decode_tokens_per_second": 6.277702066264694
+    },
+    {
+      "model": "ministral-3:3b",
+      "case_id": "NT03",
+      "repeat": 2,
+      "raw_tool_name": "get_application_health",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 15.9923,
+      "decode_tokens_per_second": 6.4330763051304585
+    },
+    {
+      "model": "ministral-3:3b",
+      "case_id": "NT01",
+      "repeat": 3,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 19.5188,
+      "decode_tokens_per_second": 6.134558472822117
+    },
+    {
+      "model": "ministral-3:3b",
+      "case_id": "NT02",
+      "repeat": 3,
+      "raw_tool_name": "query_prometheus",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 18.8627,
+      "decode_tokens_per_second": 5.542499889150002
+    },
+    {
+      "model": "ministral-3:3b",
+      "case_id": "NT03",
+      "repeat": 3,
+      "raw_tool_name": "get_application_health",
+      "exact_arguments_match": true,
+      "elapsed_seconds": 15.6533,
+      "decode_tokens_per_second": 6.785025787338633
+    }
+  ],
+  "memory_conclusion": "Process-name sampler coverage is insufficient for model RAM: only ollama and ollama app were captured. Exclude these totals from model-RAM conclusions. API loaded size is a separate reported metric.",
+  "automatic_approval": false
+}

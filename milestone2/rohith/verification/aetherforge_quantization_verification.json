@@ -1,0 +1,60 @@
+{
+  "source": "aetherforge_quantization_20261203T110354928299Z.json",
+  "source_sha256": "6f34c7a2d18a4d5ed4e89eaad618876bd393b626e8c11d3de84d0d714b248fff",
+  "script_sha256_verified": true,
+  "verified_unique_requests": 36,
+  "all_preflight_checks_pass": true,
+  "models": [
+    {
+      "model": "qwen3:1.7b",
+      "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "quantization": "Q4_K_M",
+      "digest_unchanged": true,
+      "native_exact": 9,
+      "structured_exact": 6,
+      "mean_request_seconds": 15.791122222222223,
+      "mean_provider_total_seconds": 15.709485127777779,
+      "mean_decode_tokens_per_second": 9.485771265576224,
+      "sampled_process_family_peak_bytes": 1739341824,
+      "sampled_llama_server_peak_bytes": 1686286336,
+      "sample_count": 674,
+      "samples_with_runner": 91,
+      "api_loaded_sizes_bytes": [
+        1649651219
+      ]
+    },
+    {
+      "model": "qwen3:1.7b-q8_0",
+      "digest": "29b6a7a420a42b7d58a17334049721746c35aec6084209ceed327e78a124d15f",
+      "quantization": "Q8_0",
+      "digest_unchanged": true,
+      "native_exact": 9,
+      "structured_exact": 6,
+      "mean_request_seconds": 25.250516666666666,
+      "mean_provider_total_seconds": 25.16989103888889,
+      "mean_decode_tokens_per_second": 6.4490120238081445,
+      "sampled_process_family_peak_bytes": 2596302848,
+      "sampled_llama_server_peak_bytes": 2546298880,
+      "sample_count": 122,
+      "samples_with_runner": 110,
+      "api_loaded_sizes_bytes": [
+        2510469201
+      ]
+    }
+  ],
+  "long_wall_records": [
+    {
+      "model": "qwen3:1.7b",
+      "case": "QA01",
+      "repeat": 2,
+      "exact_match": true,
+      "request_seconds": 21.4509,
+      "record_wall_seconds": 1012.813202,
+      "decode_tokens_per_second": 9.687379402415324,
+      "cpu_output": 92,
+      "aggregate_peak_bytes": 1723465728
+    }
+  ],
+  "approval": false,
+  "scope": "Metadata-matched published variants; common upstream weights revision unverified; no actual infrastructure tool execution. Sampled family/runner working sets are not isolated peak model RAM. Request times exclude some record overhead and an unexplained long wall-clock gap."
+}

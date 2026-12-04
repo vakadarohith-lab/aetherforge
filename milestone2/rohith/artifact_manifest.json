@@ -1,0 +1,181 @@
+{
+  "prepared_date": "2026-12-04",
+  "owner": "Rohith",
+  "scope": "Historical contribution copied unchanged; no new inference or teammate sign-off",
+  "artifacts": [
+    {
+      "path": "milestone2/rohith/reports/aetherforge_milestone2_rohith_contribution.docx",
+      "source": "deliverables/aetherforge_milestone2_rohith_contribution.docx",
+      "size_bytes": 66414,
+      "sha256": "3c5bf860a4dabcca6d491093cc023b67d38ca22fec7294a9616a7b5f6e552517"
+    },
+    {
+      "path": "milestone2/rohith/reports/aetherforge_milestone2_rohith_contribution.pdf",
+      "source": "deliverables/aetherforge_milestone2_rohith_contribution.pdf",
+      "size_bytes": 415614,
+      "sha256": "3feef8fec0ae0da04376f42d1f2458f9c6c1a150782d88608b71e9d75936ba82"
+    },
+    {
+      "path": "milestone2/rohith/reports/aetherforge_milestone2_rohith_contribution.md",
+      "source": "deliverables/aetherforge_milestone2_rohith_contribution.md",
+      "size_bytes": 61576,
+      "sha256": "5ba2e1699eb935cc49e01f002ea9d1331cd9b3b8d7baa3c00754fcacd48f65c2"
+    },
+    {
+      "path": "milestone2/rohith/scripts/aetherforge_capture_model_evidence.py",
+      "source": "deliverables/aetherforge_capture_model_evidence.py",
+      "size_bytes": 19479,
+      "sha256": "817eda2774f9e4b07a451c0f116e19179a92e5d804adcbf1f5ce6ba1888624fc"
+    },
+    {
+      "path": "milestone2/rohith/scripts/aetherforge_capture_model_evidence_used_20261203.py",
+      "source": "deliverables/aetherforge_capture_model_evidence_used_20261203.py",
+      "size_bytes": 18626,
+      "sha256": "cfbbee749951a83d27e26541458cb41b0acd9ba98fc3724db0ca0cabf487de64"
+    },
+    {
+      "path": "milestone2/rohith/scripts/aetherforge_quantization_ab.py",
+      "source": "deliverables/aetherforge_quantization_ab.py",
+      "size_bytes": 24058,
+      "sha256": "52b7f3ee347ea5ebc3a268c32632d37e97d01c645abdaeba9632b07386fb14ae"
+    },
+    {
+      "path": "milestone2/rohith/scripts/verify_quant_capture.py",
+      "source": "deliverables/verify_quant_capture.py",
+      "size_bytes": 5596,
+      "sha256": "4d7d71de0c912d58fe273e52c5ec47625170688d5d9a4b098063b5a29ed26416"
+    },
+    {
+      "path": "milestone2/rohith/scripts/aetherforge_comparison_runner_v4.py",
+      "source": "aetherforge_rohith_updated_work_package.zip::aetherforge_comparison_runner_v4.py",
+      "size_bytes": 18122,
+      "sha256": "ef0346aeced9d359a0f9a3bd9f2b8ec520d40dcca61f1eb871d91ab78279417f"
+    },
+    {
+      "path": "milestone2/rohith/scripts/aetherforge_gated_benchmark.py",
+      "source": "aetherforge_rohith_updated_work_package.zip::aetherforge_gated_benchmark.py",
+      "size_bytes": 10495,
+      "sha256": "6576882509e60646f511248f1227aff45e7f6838a7ae29edbb0b1294118b3dbc"
+    },
+    {
+      "path": "milestone2/rohith/evidence/model_benchmarks/aetherforge_gated_benchmark_20261123T064603770126Z.json",
+      "source": "upload/aetherforge_gated_benchmark_20261123T064603770126Z.json",
+      "size_bytes": 83404,
+      "sha256": "143b60c9c39e0199f30351dac7fab316e4f800f7e587ade08b043a1c55df09d2"
+    },
+    {
+      "path": "milestone2/rohith/evidence/model_benchmarks/aetherforge_comparison_v4_20261123T073515760005Z.json",
+      "source": "upload/aetherforge_comparison_v4_20261123T073515760005Z.json",
+      "size_bytes": 59304,
+      "sha256": "e0ec4d8ff3fb2992d663d8d865c09e928c3ceb11e9ad162eedaacfc89e9ecc71"
+    },
+    {
+      "path": "milestone2/rohith/evidence/model_benchmarks/aetherforge_comparison_v4_20261123T082724034818Z.json",
+      "source": "upload/aetherforge_comparison_v4_20261123T082724034818Z.json",
+      "size_bytes": 36050,
+      "sha256": "49f9bf4e1e2c9707aaa3d70877d430847de249ed20eeb75bd206e20f89736d1d"
+    },
+    {
+      "path": "milestone2/rohith/evidence/model_benchmarks/aetherforge_comparison_v4_20261123T090205724133Z.json",
+      "source": "upload/aetherforge_comparison_v4_20261123T090205724133Z.json",
+      "size_bytes": 67644,
+      "sha256": "84435fe0e4394fd770842abb4510aaac5713d18930360c2a07df4a182fa83812"
+    },
+    {
+      "path": "milestone2/rohith/evidence/model_benchmarks/aetherforge_local_benchmark_20261123T062150702960Z.json",
+      "source": "upload/aetherforge_local_benchmark_20261123T062150702960Z.json",
+      "size_bytes": 14537,
+      "sha256": "1dcd6741b3da457b0820d3c2c78f7aeb35ca3df0265ce8ad42238ea627b964d1"
+    },
+    {
+      "path": "milestone2/rohith/evidence/model_benchmarks/aetherforge_local_benchmark_v2_20261123T062856725357Z.json",
+      "source": "upload/aetherforge_local_benchmark_v2_20261123T062856725357Z.json",
+      "size_bytes": 15057,
+      "sha256": "02ba4efdcec84725c2b637fb4ea7e6c9bcea1c4230caab184a91e319d58206b5"
+    },
+    {
+      "path": "milestone2/rohith/evidence/model_benchmarks/aetherforge_benchmark_20261123T045848Z.json",
+      "source": "upload/aetherforge_benchmark_20261123T045848Z.json",
+      "size_bytes": 17101,
+      "sha256": "3f22e43eb56959a99055cb9c38083f97b1652baeb6895790a274c20ce502d41f"
+    },
+    {
+      "path": "milestone2/rohith/evidence/native_requests/aetherforge_model_evidence_20261203T101510400102Z.json",
+      "source": "upload/aetherforge_model_evidence_20261203T101510400102Z.json",
+      "size_bytes": 399545,
+      "sha256": "5c9c125c857ecf74ddb48860f5160d227d27b4c20d66953e08370efa0ea426ec"
+    },
+    {
+      "path": "milestone2/rohith/evidence/quantization/aetherforge_quantization_20261203T110354928299Z.json",
+      "source": "upload/aetherforge_quantization_20261203T110354928299Z.json",
+      "size_bytes": 1314133,
+      "sha256": "6f34c7a2d18a4d5ed4e89eaad618876bd393b626e8c11d3de84d0d714b248fff"
+    },
+    {
+      "path": "milestone2/rohith/verification/aetherforge_evidence_summary.json",
+      "source": "deliverables/aetherforge_evidence_summary.json",
+      "size_bytes": 16433,
+      "sha256": "b732892c074965ea77ee876fd8a2f613ff5ff10f13e0c2e8b746e94dc082b8e0"
+    },
+    {
+      "path": "milestone2/rohith/verification/aetherforge_model_review_worksheet.csv",
+      "source": "deliverables/aetherforge_model_review_worksheet.csv",
+      "size_bytes": 15280,
+      "sha256": "ed663c3df89dd02974a295926cd6b9f5fc49ff9c7bafb10900be3853aa7e5cce"
+    },
+    {
+      "path": "milestone2/rohith/verification/aetherforge_native_tool_verification.json",
+      "source": "deliverables/aetherforge_native_tool_verification.json",
+      "size_bytes": 10362,
+      "sha256": "ea2f4f79e2dccbcb1eff280d6d06cf90b384c4677339033667f383d982895e65"
+    },
+    {
+      "path": "milestone2/rohith/verification/aetherforge_native_tool_verification.csv",
+      "source": "deliverables/aetherforge_native_tool_verification.csv",
+      "size_bytes": 2006,
+      "sha256": "3ae9c854d732ba61737ebdc40dc2030e4048f851d41dd38fe0f9001d1e7abb89"
+    },
+    {
+      "path": "milestone2/rohith/verification/aetherforge_native_tool_verification.md",
+      "source": "deliverables/aetherforge_native_tool_verification.md",
+      "size_bytes": 1032,
+      "sha256": "36fd787258ea656df7b489634150390027ca848913bc01f943b2f3fffc32a72c"
+    },
+    {
+      "path": "milestone2/rohith/verification/aetherforge_quantization_verification.json",
+      "source": "deliverables/aetherforge_quantization_verification.json",
+      "size_bytes": 2203,
+      "sha256": "ab3c7362a156d73c2164e24aca8a500e3a5c346fdb85fe1e3d2ed38eaf023959"
+    },
+    {
+      "path": "milestone2/rohith/verification/aetherforge_quantization_verification.csv",
+      "source": "deliverables/aetherforge_quantization_verification.csv",
+      "size_bytes": 2831,
+      "sha256": "a8afb9407f996cdc779d9af2d9c7f9fa90adfb1f50893475b9ed92ff6f40b7ea"
+    },
+    {
+      "path": "milestone2/rohith/verification/aetherforge_quantization_verification.md",
+      "source": "deliverables/aetherforge_quantization_verification.md",
+      "size_bytes": 5658,
+      "sha256": "3de470e2851b8aed7f878421696674cbd576226a67171c9d23d1dfe81790ab59"
+    },
+    {
+      "path": "milestone2/rohith/review/rohith_review_and_integration_notes.md",
+      "source": "deliverables/rohith_review_and_integration_notes.md",
+      "size_bytes": 7838,
+      "sha256": "1289979f1715379353948ea090841ec4c14dda6db4e32984472233804178b389"
+    },
+    {
+      "path": "milestone2/rohith/review/quantization_comparison_protocol.md",
+      "source": "deliverables/quantization_comparison_protocol.md",
+      "size_bytes": 3325,
+      "sha256": "415dc930386bf4af92534bed461d902c89b00152ecd8dcb8dea57cd3264b30d9"
+    },
+    {
+      "path": "milestone2/rohith/review/READ_ME_next_measurement.txt",
+      "source": "deliverables/READ_ME_next_measurement.txt",
+      "size_bytes": 891,
+      "sha256": "f0cbe57523cf8bc2db66ee22ef24c2b88b6b7f1f72febb75522c1d721818d9fc"
+    }
+  ]
+}
