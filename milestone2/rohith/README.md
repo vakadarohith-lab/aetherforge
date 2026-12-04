@@ -41,4 +41,4 @@ Preserving exact numerical fields does not validate narrative claims or recommen
 
 Script basenames in the historical report refer to the original capture layout; use this folder map to find the reorganized files. For replay/verification flags inspect each preserved script's `--help`. Do not execute captured model text as code. No API calls, local inference or live tools were executed while preparing this archive.
 
-Ritik's INJ01/CTRL01 bundle is referenced by the contribution as teammate evidence but is not republished in this Rohith-only archive. Sandhya's controller and Ritik's final Pydantic validator remain their respective integration contributions. The shared team report is a separate document; this is Rohith's individual contribution.
+Ritik's INJ01/CTRL01 bundle is referenced by the contribution and is now available separately under `../ritik/evidence/inj01_ctrl01/`. Sandhya's controller and Ritik's final Pydantic validator remain their respective integration contributions. The shared team report is a separate document; this is Rohith's individual contribution.

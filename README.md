@@ -45,3 +45,7 @@ Rohith's model configuration, client, schemas and request-only evidence are in [
 ## Milestone 2 research contribution
 
 See the [Milestone 2 index](milestone2/README.md) for Rohith's earlier contribution, section mapping, benchmark scripts, raw model evidence and verification summaries.
+
+## Team Milestone 2 contributions
+
+The [team contribution index](milestone2/README.md) includes Rohith, Ritik and Sandhya, the shared report/template and the supplied experiment evidence, with pending integration and validation stated explicitly.

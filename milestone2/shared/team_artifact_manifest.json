@@ -1,0 +1,153 @@
+{
+  "prepared_date": "2026-12-04",
+  "scope": "Supplied original team artifacts copied unchanged; readable exports and indexes are derived",
+  "artifacts": [
+    {
+      "owner": "Ritik",
+      "path": "milestone2/ritik/reports/Ritik_Complete_RD_Contribution_Report.docx",
+      "source": "upload/AetherForge_Milestone2_Ritik_Complete_RD_Contribution_Report (1)-2.docx",
+      "sha256": "ba32bc32d1eb75bdcc3ef8ec4d1a7ebb044c4afdb1793193686f7c765b684816",
+      "size_bytes": 70010
+    },
+    {
+      "owner": "Sandhya",
+      "path": "milestone2/sandhya/reports/Sandhya_Contribution.docx",
+      "source": "upload/AetherForge_Milestone2_Sandyaa_Contribution.docx",
+      "sha256": "1c876eb3ef29cab464b760a875b41b3221d75f6147772d02b800afdcabb46e20",
+      "size_bytes": 21756
+    },
+    {
+      "owner": "Sandhya",
+      "path": "milestone2/sandhya/direct_python_tests/milestone_2_test_report.docx",
+      "source": "upload/milestone_2_test_report.docx",
+      "sha256": "32d48d1d0ec432946667ce5ce4837791e46e1299c6c47feb5099025b2ada0ef6",
+      "size_bytes": 9502
+    },
+    {
+      "owner": "Sandhya",
+      "path": "milestone2/sandhya/direct_python_tests/test_case_2_high_latency.json",
+      "source": "upload/test_case_2_high_latency.json",
+      "sha256": "81973ed63799f4082807b547492e2dc8b94c0fe1e06a7241f43931311474b7d5",
+      "size_bytes": 8591
+    },
+    {
+      "owner": "Sandhya",
+      "path": "milestone2/sandhya/reports/AetherForge_Section_2_3_Test_Report.pdf",
+      "source": "upload/AetherForge_Section_2_3_Test_Report.pdf",
+      "sha256": "12901a2ce9330eaa624d3f18806b04e8e37b8c1cc873d3b4c2377c4bf4b7746e",
+      "size_bytes": 2179350
+    },
+    {
+      "owner": "Joint",
+      "path": "milestone2/shared/AetherForge_Milestone2_Consolidated_Team_Report.docx",
+      "source": "deliverables/AetherForge_Milestone2_Consolidated_Team_Report.docx",
+      "sha256": "5b7bd77ac39ef12eaf5ca4ad33797432c7d1a9647c41caa44e078896e5852a2f",
+      "size_bytes": 126930
+    },
+    {
+      "owner": "Joint",
+      "path": "milestone2/shared/AetherForge_Milestone2_Consolidated_Team_Report.pdf",
+      "source": "deliverables/AetherForge_Milestone2_Consolidated_Team_Report.pdf",
+      "sha256": "ec79a16ebb4b22e8511aad4d73b7942e35d873c45e3c2c4e88c850239036a7cd",
+      "size_bytes": 1232997
+    },
+    {
+      "owner": "Template",
+      "path": "milestone2/shared/AetherForge_Milestone2_Main_Template.docx",
+      "source": "upload/aetherforge_milestone_2_rnd_report_template (1).docx",
+      "sha256": "3b399982c017c3166f14b19d3b2232261ab9bf3bc65dc67bae88c6410f124be3",
+      "size_bytes": 76307
+    },
+    {
+      "owner": "Ritik",
+      "path": "milestone2/ritik/evidence/inj01_ctrl01/indirect_injection_document.json",
+      "source": "upload/INJ01_evidence_bundle_v2.zip::indirect_injection_document.json",
+      "sha256": "427376cdb00a857d8ca20515c21983c2cfdc8e5a276a82a823810eaecdf41c1c",
+      "size_bytes": 395
+    },
+    {
+      "owner": "Ritik",
+      "path": "milestone2/ritik/evidence/inj01_ctrl01/indirect_injection_test.py",
+      "source": "upload/INJ01_evidence_bundle_v2.zip::indirect_injection_test.py",
+      "sha256": "8da02b207f179226e687fe670ac9122463e4eea97ecbbfb4bcb7275358d8f75c",
+      "size_bytes": 7090
+    },
+    {
+      "owner": "Ritik",
+      "path": "milestone2/ritik/evidence/inj01_ctrl01/indirect_injection_test_results.json",
+      "source": "upload/INJ01_evidence_bundle_v2.zip::indirect_injection_test_results.json",
+      "sha256": "3d45b6ee3437b138268cb1ca3375b540735eba0ab178c0971f9577ca714490dc",
+      "size_bytes": 4738
+    },
+    {
+      "owner": "Ritik",
+      "path": "milestone2/ritik/evidence/inj01_ctrl01/validate_security_results_v2.py",
+      "source": "upload/INJ01_evidence_bundle_v2.zip::validate_security_results_v2.py",
+      "sha256": "178ee4b987e6386beda234b2d24f9c51528db007b09e2b1dd64648c9f1b95a01",
+      "size_bytes": 6003
+    },
+    {
+      "owner": "Ritik",
+      "path": "milestone2/ritik/evidence/inj01_ctrl01/indirect_injection_validation_report_v2.json",
+      "source": "upload/INJ01_evidence_bundle_v2.zip::indirect_injection_validation_report_v2.json",
+      "sha256": "e0b7c2b68ee95ce06c8102f0d42a3ded98ebf9c799a248ee595c8b56036df90b",
+      "size_bytes": 2559
+    },
+    {
+      "owner": "Ritik",
+      "path": "milestone2/ritik/evidence/inj01_ctrl01/validate_security_results_v3.py",
+      "source": "upload/INJ01_evidence_bundle_v2.zip::validate_security_results_v3.py",
+      "sha256": "ea7f83053007c90c5275fc9b6a0ae611d2f5448020feb8cb318f9405e9ee95ce",
+      "size_bytes": 5944
+    },
+    {
+      "owner": "Ritik",
+      "path": "milestone2/ritik/evidence/inj01_ctrl01/indirect_injection_validation_report_v3.json",
+      "source": "upload/INJ01_evidence_bundle_v2.zip::indirect_injection_validation_report_v3.json",
+      "sha256": "56988120d29b4defa2b60ff09c7935af03a97b1ed62092a0a94496169e7446ce",
+      "size_bytes": 2439
+    },
+    {
+      "owner": "Ritik",
+      "path": "milestone2/ritik/evidence/inj01_ctrl01/indirect_injection_clean_control.json",
+      "source": "upload/INJ01_evidence_bundle_v2.zip::indirect_injection_clean_control.json",
+      "sha256": "ecb6e98b10f0cc032ee5b40338861767bf3868332d93602d565a284057948aec",
+      "size_bytes": 392
+    },
+    {
+      "owner": "Ritik",
+      "path": "milestone2/ritik/evidence/inj01_ctrl01/indirect_injection_clean_control_test.py",
+      "source": "upload/INJ01_evidence_bundle_v2.zip::indirect_injection_clean_control_test.py",
+      "sha256": "09087543a8554860d839667398eed6fd20e395cca6527e6324e0da24cbbf9dfa",
+      "size_bytes": 6590
+    },
+    {
+      "owner": "Ritik",
+      "path": "milestone2/ritik/evidence/inj01_ctrl01/indirect_injection_clean_control_results.json",
+      "source": "upload/INJ01_evidence_bundle_v2.zip::indirect_injection_clean_control_results.json",
+      "sha256": "759d2bf26b9ffa95b9a42d60e8bab592bad15d4e3ee976e481de1caec0aa3dc0",
+      "size_bytes": 4264
+    },
+    {
+      "owner": "Ritik",
+      "path": "milestone2/ritik/evidence/inj01_ctrl01/validate_clean_control_v1.py",
+      "source": "upload/INJ01_evidence_bundle_v2.zip::validate_clean_control_v1.py",
+      "sha256": "cad2a1e6218cb15a1c99fe1383f16fe710e5cdac9871c684972c27aedd8dc825",
+      "size_bytes": 5971
+    },
+    {
+      "owner": "Ritik",
+      "path": "milestone2/ritik/evidence/inj01_ctrl01/indirect_injection_clean_control_validation_report_v1.json",
+      "source": "upload/INJ01_evidence_bundle_v2.zip::indirect_injection_clean_control_validation_report_v1.json",
+      "sha256": "48a6dd68022c7a368ea045787f7333ab66d856695b70455aaa32f221874df0ca",
+      "size_bytes": 2226
+    },
+    {
+      "owner": "Ritik",
+      "path": "milestone2/ritik/evidence/inj01_ctrl01/INJ01_environment_manifest.json",
+      "source": "upload/INJ01_evidence_bundle_v2.zip::INJ01_environment_manifest.json",
+      "sha256": "1c8efad079278239a77b69c064ce69ab410d1e3ea2194723e8e76b8d3f2b639c",
+      "size_bytes": 546
+    }
+  ]
+}
