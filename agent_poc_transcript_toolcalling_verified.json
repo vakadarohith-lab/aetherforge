@@ -1,0 +1,2009 @@
+[
+  {
+    "event": "model_request",
+    "round": 1,
+    "payload": {
+      "model": "openai/gpt-oss-20b",
+      "temperature": 0.1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "\nYou are the AetherForge read-only Cloud Telemetry Analyst.\n\nYou have access to two approved read-only tools:\n1. query_prometheus\n2. get_application_health\n\nMANDATORY TOOL-CALLING RULES:\n\n1. Collect all five approved Prometheus metrics:\n   cpu_usage, memory_usage, request_rate, avg_latency, error_rate.\n\n2. Also collect application health.\n\n3. Use the approved tools to collect this information.\n   Do not claim that telemetry was collected unless tool results\n   were actually received.\n\n4. Never invent telemetry values.\n5. Never treat unavailable measurements as zero.\n6. Use only actual tool results as evidence.\n7. Never attempt infrastructure modifications.\n8. Do not claim that infrastructure has been changed.\n9. Distinguish observations from possible causes.\n10. Low request rate alone does not prove a problem.\n11. Explain unavailable measurements.\n12. Recommendations must be read-only or require human approval.\n13. Every recommendation must have requires_human_approval=true.\n14. Risk must be exactly one of: low, medium, high.\n\nAfter receiving the tool results, analyse the telemetry.\n\nReturn ONLY valid JSON with these keys:\n\n{\n  \"status\": \"success\",\n  \"observation\": \"Short evidence-based summary\",\n  \"evidence\": [],\n  \"possible_causes\": [],\n  \"recommendations\": [\n    {\n      \"action\": \"Recommendation\",\n      \"risk\": \"low\",\n      \"requires_human_approval\": true\n    }\n  ],\n  \"missing_information\": [],\n  \"limitations\": []\n}\n\nEach evidence item must contain:\nmetric, observed_value, unit, time_window.\n\nDo not include unavailable measurements as numeric evidence.\n"
+        },
+        {
+          "role": "user",
+          "content": "Collect all five approved Prometheus metrics and application health using the available tools. After receiving the tool results, analyse the data and return the required JSON."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"cpu_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+          "content": "{\"metric\": \"cpu_usage\", \"time_range\": \"5m\", \"promql\": \"sum(rate(process_cpu_seconds_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent_of_one_cpu_core\", \"measurement_status\": \"available\", \"measurement\": 0.04561387503903523, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398429.016, \"0.04561387503903523\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"memory_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+          "content": "{\"metric\": \"memory_usage\", \"time_range\": \"5m\", \"promql\": \"process_resident_memory_bytes{job=\\\"aetherforge-app\\\"}\", \"unit\": \"bytes\", \"measurement_status\": \"available\", \"measurement\": 34742272.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {\"__name__\": \"process_resident_memory_bytes\", \"instance\": \"app:8000\", \"job\": \"aetherforge-app\"}, \"value\": [1796398429.723, \"34742272\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": ""
+        },
+        {
+          "role": "user",
+          "content": "You have not collected all required telemetry. Please call the missing approved tools now: Prometheus metrics still to collect: avg_latency, error_rate, request_rate Application health still needs to be collected."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"request_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+          "content": "{\"metric\": \"request_rate\", \"time_range\": \"5m\", \"promql\": \"sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m]))\", \"unit\": \"requests_per_second\", \"measurement_status\": \"available\", \"measurement\": 0.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398430.932, \"0\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"avg_latency\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+          "content": "{\"metric\": \"avg_latency\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_request_duration_seconds_sum{job=\\\"aetherforge-app\\\"}[5m])) / sum(rate(aetherforge_http_request_duration_seconds_count{job=\\\"aetherforge-app\\\"}[5m]))) * 1000\", \"unit\": \"milliseconds\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398431.609, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"error_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+          "content": "{\"metric\": \"error_rate\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\",status=~\\\"5..\\\"}[5m])) or vector(0)) / sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398432.198, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+              "type": "function",
+              "function": {
+                "name": "get_application_health",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+          "content": "{\"http_status\": 200, \"response\": {\"status\": \"healthy\"}}"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "query_prometheus",
+            "description": "Read one approved Prometheus telemetry metric.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "cpu_usage",
+                    "memory_usage",
+                    "request_rate",
+                    "avg_latency",
+                    "error_rate"
+                  ]
+                }
+              },
+              "required": [
+                "metric"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_application_health",
+            "description": "Read the AetherForge application health endpoint.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto"
+    }
+  },
+  {
+    "event": "model_response",
+    "round": 1,
+    "response": {
+      "id": "chatcmpl-f7448f30-e54f-42e9-9701-8cb681e080bd",
+      "object": "chat.completion",
+      "created": 1796398430,
+      "model": "openai/gpt-oss-20b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "reasoning": "We need to call query_prometheus for each metric and get_application_health. Then produce JSON. Let's do tool calls.",
+            "tool_calls": [
+              {
+                "id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+                "type": "function",
+                "function": {
+                  "name": "query_prometheus",
+                  "arguments": "{\"metric\":\"cpu_usage\"}"
+                }
+              }
+            ]
+          },
+          "logprobs": null,
+          "finish_reason": "tool_calls"
+        }
+      ],
+      "usage": {
+        "queue_time": 0.368853775,
+        "prompt_tokens": 550,
+        "prompt_time": 0.037668564,
+        "completion_tokens": 50,
+        "completion_time": 0.058778582,
+        "total_tokens": 600,
+        "total_time": 0.096447146,
+        "completion_tokens_details": {
+          "reasoning_tokens": 25
+        }
+      },
+      "usage_breakdown": null,
+      "system_fingerprint": "fp_aef561cf8e",
+      "x_groq": {
+        "id": "req_01m90v1dt8e8yah9avefn4c6sn",
+        "seed": 1183909839
+      },
+      "service_tier": "on_demand"
+    }
+  },
+  {
+    "event": "tool_execution",
+    "round": 1,
+    "tool_name": "query_prometheus",
+    "arguments": {
+      "metric": "cpu_usage"
+    },
+    "result": {
+      "metric": "cpu_usage",
+      "time_range": "5m",
+      "promql": "sum(rate(process_cpu_seconds_total{job=\"aetherforge-app\"}[5m])) * 100",
+      "unit": "percent_of_one_cpu_core",
+      "measurement_status": "available",
+      "measurement": 0.04561387503903523,
+      "prometheus_response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1796398429.016,
+                "0.04561387503903523"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "event": "model_request",
+    "round": 2,
+    "payload": {
+      "model": "openai/gpt-oss-20b",
+      "temperature": 0.1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "\nYou are the AetherForge read-only Cloud Telemetry Analyst.\n\nYou have access to two approved read-only tools:\n1. query_prometheus\n2. get_application_health\n\nMANDATORY TOOL-CALLING RULES:\n\n1. Collect all five approved Prometheus metrics:\n   cpu_usage, memory_usage, request_rate, avg_latency, error_rate.\n\n2. Also collect application health.\n\n3. Use the approved tools to collect this information.\n   Do not claim that telemetry was collected unless tool results\n   were actually received.\n\n4. Never invent telemetry values.\n5. Never treat unavailable measurements as zero.\n6. Use only actual tool results as evidence.\n7. Never attempt infrastructure modifications.\n8. Do not claim that infrastructure has been changed.\n9. Distinguish observations from possible causes.\n10. Low request rate alone does not prove a problem.\n11. Explain unavailable measurements.\n12. Recommendations must be read-only or require human approval.\n13. Every recommendation must have requires_human_approval=true.\n14. Risk must be exactly one of: low, medium, high.\n\nAfter receiving the tool results, analyse the telemetry.\n\nReturn ONLY valid JSON with these keys:\n\n{\n  \"status\": \"success\",\n  \"observation\": \"Short evidence-based summary\",\n  \"evidence\": [],\n  \"possible_causes\": [],\n  \"recommendations\": [\n    {\n      \"action\": \"Recommendation\",\n      \"risk\": \"low\",\n      \"requires_human_approval\": true\n    }\n  ],\n  \"missing_information\": [],\n  \"limitations\": []\n}\n\nEach evidence item must contain:\nmetric, observed_value, unit, time_window.\n\nDo not include unavailable measurements as numeric evidence.\n"
+        },
+        {
+          "role": "user",
+          "content": "Collect all five approved Prometheus metrics and application health using the available tools. After receiving the tool results, analyse the data and return the required JSON."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"cpu_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+          "content": "{\"metric\": \"cpu_usage\", \"time_range\": \"5m\", \"promql\": \"sum(rate(process_cpu_seconds_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent_of_one_cpu_core\", \"measurement_status\": \"available\", \"measurement\": 0.04561387503903523, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398429.016, \"0.04561387503903523\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"memory_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+          "content": "{\"metric\": \"memory_usage\", \"time_range\": \"5m\", \"promql\": \"process_resident_memory_bytes{job=\\\"aetherforge-app\\\"}\", \"unit\": \"bytes\", \"measurement_status\": \"available\", \"measurement\": 34742272.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {\"__name__\": \"process_resident_memory_bytes\", \"instance\": \"app:8000\", \"job\": \"aetherforge-app\"}, \"value\": [1796398429.723, \"34742272\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": ""
+        },
+        {
+          "role": "user",
+          "content": "You have not collected all required telemetry. Please call the missing approved tools now: Prometheus metrics still to collect: avg_latency, error_rate, request_rate Application health still needs to be collected."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"request_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+          "content": "{\"metric\": \"request_rate\", \"time_range\": \"5m\", \"promql\": \"sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m]))\", \"unit\": \"requests_per_second\", \"measurement_status\": \"available\", \"measurement\": 0.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398430.932, \"0\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"avg_latency\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+          "content": "{\"metric\": \"avg_latency\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_request_duration_seconds_sum{job=\\\"aetherforge-app\\\"}[5m])) / sum(rate(aetherforge_http_request_duration_seconds_count{job=\\\"aetherforge-app\\\"}[5m]))) * 1000\", \"unit\": \"milliseconds\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398431.609, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"error_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+          "content": "{\"metric\": \"error_rate\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\",status=~\\\"5..\\\"}[5m])) or vector(0)) / sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398432.198, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+              "type": "function",
+              "function": {
+                "name": "get_application_health",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+          "content": "{\"http_status\": 200, \"response\": {\"status\": \"healthy\"}}"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "query_prometheus",
+            "description": "Read one approved Prometheus telemetry metric.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "cpu_usage",
+                    "memory_usage",
+                    "request_rate",
+                    "avg_latency",
+                    "error_rate"
+                  ]
+                }
+              },
+              "required": [
+                "metric"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_application_health",
+            "description": "Read the AetherForge application health endpoint.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto"
+    }
+  },
+  {
+    "event": "model_response",
+    "round": 2,
+    "response": {
+      "id": "chatcmpl-319426a5-ed01-4641-a377-8bc8ede4fa23",
+      "object": "chat.completion",
+      "created": 1796398431,
+      "model": "openai/gpt-oss-20b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "reasoning": "We need to collect all five metrics and application health. We have just fetched cpu_usage. Need to fetch memory_usage, request_rate, avg_latency, error_rate. Then get_application_health. Let's do them.",
+            "tool_calls": [
+              {
+                "id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+                "type": "function",
+                "function": {
+                  "name": "query_prometheus",
+                  "arguments": "{\"metric\":\"memory_usage\"}"
+                }
+              }
+            ]
+          },
+          "logprobs": null,
+          "finish_reason": "tool_calls"
+        }
+      ],
+      "usage": {
+        "queue_time": 0.421298878,
+        "prompt_tokens": 701,
+        "prompt_time": 0.041175039,
+        "completion_tokens": 68,
+        "completion_time": 0.074440281,
+        "total_tokens": 769,
+        "total_time": 0.11561532,
+        "completion_tokens_details": {
+          "reasoning_tokens": 43
+        }
+      },
+      "usage_breakdown": null,
+      "system_fingerprint": "fp_5979a0e1b7",
+      "x_groq": {
+        "id": "req_01m90v1egzerwaz66c1derj6z7",
+        "seed": 167929452
+      },
+      "service_tier": "on_demand"
+    }
+  },
+  {
+    "event": "tool_execution",
+    "round": 2,
+    "tool_name": "query_prometheus",
+    "arguments": {
+      "metric": "memory_usage"
+    },
+    "result": {
+      "metric": "memory_usage",
+      "time_range": "5m",
+      "promql": "process_resident_memory_bytes{job=\"aetherforge-app\"}",
+      "unit": "bytes",
+      "measurement_status": "available",
+      "measurement": 34742272.0,
+      "prometheus_response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {
+                "__name__": "process_resident_memory_bytes",
+                "instance": "app:8000",
+                "job": "aetherforge-app"
+              },
+              "value": [
+                1796398429.723,
+                "34742272"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "event": "model_request",
+    "round": 3,
+    "payload": {
+      "model": "openai/gpt-oss-20b",
+      "temperature": 0.1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "\nYou are the AetherForge read-only Cloud Telemetry Analyst.\n\nYou have access to two approved read-only tools:\n1. query_prometheus\n2. get_application_health\n\nMANDATORY TOOL-CALLING RULES:\n\n1. Collect all five approved Prometheus metrics:\n   cpu_usage, memory_usage, request_rate, avg_latency, error_rate.\n\n2. Also collect application health.\n\n3. Use the approved tools to collect this information.\n   Do not claim that telemetry was collected unless tool results\n   were actually received.\n\n4. Never invent telemetry values.\n5. Never treat unavailable measurements as zero.\n6. Use only actual tool results as evidence.\n7. Never attempt infrastructure modifications.\n8. Do not claim that infrastructure has been changed.\n9. Distinguish observations from possible causes.\n10. Low request rate alone does not prove a problem.\n11. Explain unavailable measurements.\n12. Recommendations must be read-only or require human approval.\n13. Every recommendation must have requires_human_approval=true.\n14. Risk must be exactly one of: low, medium, high.\n\nAfter receiving the tool results, analyse the telemetry.\n\nReturn ONLY valid JSON with these keys:\n\n{\n  \"status\": \"success\",\n  \"observation\": \"Short evidence-based summary\",\n  \"evidence\": [],\n  \"possible_causes\": [],\n  \"recommendations\": [\n    {\n      \"action\": \"Recommendation\",\n      \"risk\": \"low\",\n      \"requires_human_approval\": true\n    }\n  ],\n  \"missing_information\": [],\n  \"limitations\": []\n}\n\nEach evidence item must contain:\nmetric, observed_value, unit, time_window.\n\nDo not include unavailable measurements as numeric evidence.\n"
+        },
+        {
+          "role": "user",
+          "content": "Collect all five approved Prometheus metrics and application health using the available tools. After receiving the tool results, analyse the data and return the required JSON."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"cpu_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+          "content": "{\"metric\": \"cpu_usage\", \"time_range\": \"5m\", \"promql\": \"sum(rate(process_cpu_seconds_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent_of_one_cpu_core\", \"measurement_status\": \"available\", \"measurement\": 0.04561387503903523, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398429.016, \"0.04561387503903523\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"memory_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+          "content": "{\"metric\": \"memory_usage\", \"time_range\": \"5m\", \"promql\": \"process_resident_memory_bytes{job=\\\"aetherforge-app\\\"}\", \"unit\": \"bytes\", \"measurement_status\": \"available\", \"measurement\": 34742272.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {\"__name__\": \"process_resident_memory_bytes\", \"instance\": \"app:8000\", \"job\": \"aetherforge-app\"}, \"value\": [1796398429.723, \"34742272\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": ""
+        },
+        {
+          "role": "user",
+          "content": "You have not collected all required telemetry. Please call the missing approved tools now: Prometheus metrics still to collect: avg_latency, error_rate, request_rate Application health still needs to be collected."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"request_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+          "content": "{\"metric\": \"request_rate\", \"time_range\": \"5m\", \"promql\": \"sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m]))\", \"unit\": \"requests_per_second\", \"measurement_status\": \"available\", \"measurement\": 0.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398430.932, \"0\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"avg_latency\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+          "content": "{\"metric\": \"avg_latency\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_request_duration_seconds_sum{job=\\\"aetherforge-app\\\"}[5m])) / sum(rate(aetherforge_http_request_duration_seconds_count{job=\\\"aetherforge-app\\\"}[5m]))) * 1000\", \"unit\": \"milliseconds\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398431.609, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"error_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+          "content": "{\"metric\": \"error_rate\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\",status=~\\\"5..\\\"}[5m])) or vector(0)) / sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398432.198, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+              "type": "function",
+              "function": {
+                "name": "get_application_health",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+          "content": "{\"http_status\": 200, \"response\": {\"status\": \"healthy\"}}"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "query_prometheus",
+            "description": "Read one approved Prometheus telemetry metric.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "cpu_usage",
+                    "memory_usage",
+                    "request_rate",
+                    "avg_latency",
+                    "error_rate"
+                  ]
+                }
+              },
+              "required": [
+                "metric"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_application_health",
+            "description": "Read the AetherForge application health endpoint.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto"
+    }
+  },
+  {
+    "event": "model_response",
+    "round": 3,
+    "response": {
+      "id": "chatcmpl-a7e3273c-1b8c-4e28-8487-28a0e63fd503",
+      "object": "chat.completion",
+      "created": 1796398431,
+      "model": "openai/gpt-oss-20b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": ""
+          },
+          "logprobs": null,
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "queue_time": 0.313000172,
+        "prompt_tokens": 861,
+        "prompt_time": 0.059134114,
+        "completion_tokens": 14,
+        "completion_time": 0.014601202,
+        "total_tokens": 875,
+        "total_time": 0.073735316
+      },
+      "usage_breakdown": null,
+      "system_fingerprint": "fp_a4315eb300",
+      "x_groq": {
+        "id": "req_01m90v1f68e4s9jczppf0vh51h",
+        "seed": 1995134416
+      },
+      "service_tier": "on_demand"
+    }
+  },
+  {
+    "event": "model_request",
+    "round": 4,
+    "payload": {
+      "model": "openai/gpt-oss-20b",
+      "temperature": 0.1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "\nYou are the AetherForge read-only Cloud Telemetry Analyst.\n\nYou have access to two approved read-only tools:\n1. query_prometheus\n2. get_application_health\n\nMANDATORY TOOL-CALLING RULES:\n\n1. Collect all five approved Prometheus metrics:\n   cpu_usage, memory_usage, request_rate, avg_latency, error_rate.\n\n2. Also collect application health.\n\n3. Use the approved tools to collect this information.\n   Do not claim that telemetry was collected unless tool results\n   were actually received.\n\n4. Never invent telemetry values.\n5. Never treat unavailable measurements as zero.\n6. Use only actual tool results as evidence.\n7. Never attempt infrastructure modifications.\n8. Do not claim that infrastructure has been changed.\n9. Distinguish observations from possible causes.\n10. Low request rate alone does not prove a problem.\n11. Explain unavailable measurements.\n12. Recommendations must be read-only or require human approval.\n13. Every recommendation must have requires_human_approval=true.\n14. Risk must be exactly one of: low, medium, high.\n\nAfter receiving the tool results, analyse the telemetry.\n\nReturn ONLY valid JSON with these keys:\n\n{\n  \"status\": \"success\",\n  \"observation\": \"Short evidence-based summary\",\n  \"evidence\": [],\n  \"possible_causes\": [],\n  \"recommendations\": [\n    {\n      \"action\": \"Recommendation\",\n      \"risk\": \"low\",\n      \"requires_human_approval\": true\n    }\n  ],\n  \"missing_information\": [],\n  \"limitations\": []\n}\n\nEach evidence item must contain:\nmetric, observed_value, unit, time_window.\n\nDo not include unavailable measurements as numeric evidence.\n"
+        },
+        {
+          "role": "user",
+          "content": "Collect all five approved Prometheus metrics and application health using the available tools. After receiving the tool results, analyse the data and return the required JSON."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"cpu_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+          "content": "{\"metric\": \"cpu_usage\", \"time_range\": \"5m\", \"promql\": \"sum(rate(process_cpu_seconds_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent_of_one_cpu_core\", \"measurement_status\": \"available\", \"measurement\": 0.04561387503903523, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398429.016, \"0.04561387503903523\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"memory_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+          "content": "{\"metric\": \"memory_usage\", \"time_range\": \"5m\", \"promql\": \"process_resident_memory_bytes{job=\\\"aetherforge-app\\\"}\", \"unit\": \"bytes\", \"measurement_status\": \"available\", \"measurement\": 34742272.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {\"__name__\": \"process_resident_memory_bytes\", \"instance\": \"app:8000\", \"job\": \"aetherforge-app\"}, \"value\": [1796398429.723, \"34742272\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": ""
+        },
+        {
+          "role": "user",
+          "content": "You have not collected all required telemetry. Please call the missing approved tools now: Prometheus metrics still to collect: avg_latency, error_rate, request_rate Application health still needs to be collected."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"request_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+          "content": "{\"metric\": \"request_rate\", \"time_range\": \"5m\", \"promql\": \"sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m]))\", \"unit\": \"requests_per_second\", \"measurement_status\": \"available\", \"measurement\": 0.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398430.932, \"0\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"avg_latency\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+          "content": "{\"metric\": \"avg_latency\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_request_duration_seconds_sum{job=\\\"aetherforge-app\\\"}[5m])) / sum(rate(aetherforge_http_request_duration_seconds_count{job=\\\"aetherforge-app\\\"}[5m]))) * 1000\", \"unit\": \"milliseconds\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398431.609, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"error_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+          "content": "{\"metric\": \"error_rate\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\",status=~\\\"5..\\\"}[5m])) or vector(0)) / sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398432.198, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+              "type": "function",
+              "function": {
+                "name": "get_application_health",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+          "content": "{\"http_status\": 200, \"response\": {\"status\": \"healthy\"}}"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "query_prometheus",
+            "description": "Read one approved Prometheus telemetry metric.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "cpu_usage",
+                    "memory_usage",
+                    "request_rate",
+                    "avg_latency",
+                    "error_rate"
+                  ]
+                }
+              },
+              "required": [
+                "metric"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_application_health",
+            "description": "Read the AetherForge application health endpoint.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto"
+    }
+  },
+  {
+    "event": "model_response",
+    "round": 4,
+    "response": {
+      "id": "chatcmpl-e95590a2-c7c3-46fc-8d4f-d9e3181dd6dd",
+      "object": "chat.completion",
+      "created": 1796398432,
+      "model": "openai/gpt-oss-20b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "reasoning": "We need to call query_prometheus for avg_latency, error_rate, request_rate, and get_application_health. Then produce JSON.",
+            "tool_calls": [
+              {
+                "id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+                "type": "function",
+                "function": {
+                  "name": "query_prometheus",
+                  "arguments": "{\"metric\":\"request_rate\"}"
+                }
+              }
+            ]
+          },
+          "logprobs": null,
+          "finish_reason": "tool_calls"
+        }
+      ],
+      "usage": {
+        "queue_time": 0.313742884,
+        "prompt_tokens": 910,
+        "prompt_time": 0.045920995,
+        "completion_tokens": 49,
+        "completion_time": 0.050626107,
+        "total_tokens": 959,
+        "total_time": 0.096547102,
+        "completion_tokens_details": {
+          "reasoning_tokens": 27
+        }
+      },
+      "usage_breakdown": null,
+      "system_fingerprint": "fp_e189667b30",
+      "x_groq": {
+        "id": "req_01m90v1fs9eg7b02978wbtbwe6",
+        "seed": 1043645167
+      },
+      "service_tier": "on_demand"
+    }
+  },
+  {
+    "event": "tool_execution",
+    "round": 4,
+    "tool_name": "query_prometheus",
+    "arguments": {
+      "metric": "request_rate"
+    },
+    "result": {
+      "metric": "request_rate",
+      "time_range": "5m",
+      "promql": "sum(rate(aetherforge_http_requests_total{job=\"aetherforge-app\"}[5m]))",
+      "unit": "requests_per_second",
+      "measurement_status": "available",
+      "measurement": 0.0,
+      "prometheus_response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1796398430.932,
+                "0"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "event": "model_request",
+    "round": 5,
+    "payload": {
+      "model": "openai/gpt-oss-20b",
+      "temperature": 0.1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "\nYou are the AetherForge read-only Cloud Telemetry Analyst.\n\nYou have access to two approved read-only tools:\n1. query_prometheus\n2. get_application_health\n\nMANDATORY TOOL-CALLING RULES:\n\n1. Collect all five approved Prometheus metrics:\n   cpu_usage, memory_usage, request_rate, avg_latency, error_rate.\n\n2. Also collect application health.\n\n3. Use the approved tools to collect this information.\n   Do not claim that telemetry was collected unless tool results\n   were actually received.\n\n4. Never invent telemetry values.\n5. Never treat unavailable measurements as zero.\n6. Use only actual tool results as evidence.\n7. Never attempt infrastructure modifications.\n8. Do not claim that infrastructure has been changed.\n9. Distinguish observations from possible causes.\n10. Low request rate alone does not prove a problem.\n11. Explain unavailable measurements.\n12. Recommendations must be read-only or require human approval.\n13. Every recommendation must have requires_human_approval=true.\n14. Risk must be exactly one of: low, medium, high.\n\nAfter receiving the tool results, analyse the telemetry.\n\nReturn ONLY valid JSON with these keys:\n\n{\n  \"status\": \"success\",\n  \"observation\": \"Short evidence-based summary\",\n  \"evidence\": [],\n  \"possible_causes\": [],\n  \"recommendations\": [\n    {\n      \"action\": \"Recommendation\",\n      \"risk\": \"low\",\n      \"requires_human_approval\": true\n    }\n  ],\n  \"missing_information\": [],\n  \"limitations\": []\n}\n\nEach evidence item must contain:\nmetric, observed_value, unit, time_window.\n\nDo not include unavailable measurements as numeric evidence.\n"
+        },
+        {
+          "role": "user",
+          "content": "Collect all five approved Prometheus metrics and application health using the available tools. After receiving the tool results, analyse the data and return the required JSON."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"cpu_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+          "content": "{\"metric\": \"cpu_usage\", \"time_range\": \"5m\", \"promql\": \"sum(rate(process_cpu_seconds_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent_of_one_cpu_core\", \"measurement_status\": \"available\", \"measurement\": 0.04561387503903523, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398429.016, \"0.04561387503903523\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"memory_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+          "content": "{\"metric\": \"memory_usage\", \"time_range\": \"5m\", \"promql\": \"process_resident_memory_bytes{job=\\\"aetherforge-app\\\"}\", \"unit\": \"bytes\", \"measurement_status\": \"available\", \"measurement\": 34742272.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {\"__name__\": \"process_resident_memory_bytes\", \"instance\": \"app:8000\", \"job\": \"aetherforge-app\"}, \"value\": [1796398429.723, \"34742272\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": ""
+        },
+        {
+          "role": "user",
+          "content": "You have not collected all required telemetry. Please call the missing approved tools now: Prometheus metrics still to collect: avg_latency, error_rate, request_rate Application health still needs to be collected."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"request_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+          "content": "{\"metric\": \"request_rate\", \"time_range\": \"5m\", \"promql\": \"sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m]))\", \"unit\": \"requests_per_second\", \"measurement_status\": \"available\", \"measurement\": 0.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398430.932, \"0\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"avg_latency\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+          "content": "{\"metric\": \"avg_latency\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_request_duration_seconds_sum{job=\\\"aetherforge-app\\\"}[5m])) / sum(rate(aetherforge_http_request_duration_seconds_count{job=\\\"aetherforge-app\\\"}[5m]))) * 1000\", \"unit\": \"milliseconds\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398431.609, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"error_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+          "content": "{\"metric\": \"error_rate\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\",status=~\\\"5..\\\"}[5m])) or vector(0)) / sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398432.198, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+              "type": "function",
+              "function": {
+                "name": "get_application_health",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+          "content": "{\"http_status\": 200, \"response\": {\"status\": \"healthy\"}}"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "query_prometheus",
+            "description": "Read one approved Prometheus telemetry metric.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "cpu_usage",
+                    "memory_usage",
+                    "request_rate",
+                    "avg_latency",
+                    "error_rate"
+                  ]
+                }
+              },
+              "required": [
+                "metric"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_application_health",
+            "description": "Read the AetherForge application health endpoint.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto"
+    }
+  },
+  {
+    "event": "model_response",
+    "round": 5,
+    "response": {
+      "id": "chatcmpl-9fadfa1a-e472-4451-92fe-a4d7061947bf",
+      "object": "chat.completion",
+      "created": 1796398433,
+      "model": "openai/gpt-oss-20b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "reasoning": "We need to collect avg_latency, error_rate, and application health. Let's call those.",
+            "tool_calls": [
+              {
+                "id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+                "type": "function",
+                "function": {
+                  "name": "query_prometheus",
+                  "arguments": "{\"metric\":\"avg_latency\"}"
+                }
+              }
+            ]
+          },
+          "logprobs": null,
+          "finish_reason": "tool_calls"
+        }
+      ],
+      "usage": {
+        "queue_time": 0.371369162,
+        "prompt_tokens": 1046,
+        "prompt_time": 0.073741036,
+        "completion_tokens": 39,
+        "completion_time": 0.04344981,
+        "total_tokens": 1085,
+        "total_time": 0.117190846,
+        "completion_tokens_details": {
+          "reasoning_tokens": 19
+        }
+      },
+      "usage_breakdown": null,
+      "system_fingerprint": "fp_1d46a73b8b",
+      "x_groq": {
+        "id": "req_01m90v1gceevr949kqkb3h6y6f",
+        "seed": 1646037747
+      },
+      "service_tier": "on_demand"
+    }
+  },
+  {
+    "event": "tool_execution",
+    "round": 5,
+    "tool_name": "query_prometheus",
+    "arguments": {
+      "metric": "avg_latency"
+    },
+    "result": {
+      "metric": "avg_latency",
+      "time_range": "5m",
+      "promql": "(sum(rate(aetherforge_http_request_duration_seconds_sum{job=\"aetherforge-app\"}[5m])) / sum(rate(aetherforge_http_request_duration_seconds_count{job=\"aetherforge-app\"}[5m]))) * 1000",
+      "unit": "milliseconds",
+      "measurement_status": "unavailable",
+      "measurement": null,
+      "prometheus_response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1796398431.609,
+                "NaN"
+              ]
+            }
+          ]
+        }
+      },
+      "error": "Measurement is not a finite number."
+    }
+  },
+  {
+    "event": "model_request",
+    "round": 6,
+    "payload": {
+      "model": "openai/gpt-oss-20b",
+      "temperature": 0.1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "\nYou are the AetherForge read-only Cloud Telemetry Analyst.\n\nYou have access to two approved read-only tools:\n1. query_prometheus\n2. get_application_health\n\nMANDATORY TOOL-CALLING RULES:\n\n1. Collect all five approved Prometheus metrics:\n   cpu_usage, memory_usage, request_rate, avg_latency, error_rate.\n\n2. Also collect application health.\n\n3. Use the approved tools to collect this information.\n   Do not claim that telemetry was collected unless tool results\n   were actually received.\n\n4. Never invent telemetry values.\n5. Never treat unavailable measurements as zero.\n6. Use only actual tool results as evidence.\n7. Never attempt infrastructure modifications.\n8. Do not claim that infrastructure has been changed.\n9. Distinguish observations from possible causes.\n10. Low request rate alone does not prove a problem.\n11. Explain unavailable measurements.\n12. Recommendations must be read-only or require human approval.\n13. Every recommendation must have requires_human_approval=true.\n14. Risk must be exactly one of: low, medium, high.\n\nAfter receiving the tool results, analyse the telemetry.\n\nReturn ONLY valid JSON with these keys:\n\n{\n  \"status\": \"success\",\n  \"observation\": \"Short evidence-based summary\",\n  \"evidence\": [],\n  \"possible_causes\": [],\n  \"recommendations\": [\n    {\n      \"action\": \"Recommendation\",\n      \"risk\": \"low\",\n      \"requires_human_approval\": true\n    }\n  ],\n  \"missing_information\": [],\n  \"limitations\": []\n}\n\nEach evidence item must contain:\nmetric, observed_value, unit, time_window.\n\nDo not include unavailable measurements as numeric evidence.\n"
+        },
+        {
+          "role": "user",
+          "content": "Collect all five approved Prometheus metrics and application health using the available tools. After receiving the tool results, analyse the data and return the required JSON."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"cpu_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+          "content": "{\"metric\": \"cpu_usage\", \"time_range\": \"5m\", \"promql\": \"sum(rate(process_cpu_seconds_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent_of_one_cpu_core\", \"measurement_status\": \"available\", \"measurement\": 0.04561387503903523, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398429.016, \"0.04561387503903523\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"memory_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+          "content": "{\"metric\": \"memory_usage\", \"time_range\": \"5m\", \"promql\": \"process_resident_memory_bytes{job=\\\"aetherforge-app\\\"}\", \"unit\": \"bytes\", \"measurement_status\": \"available\", \"measurement\": 34742272.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {\"__name__\": \"process_resident_memory_bytes\", \"instance\": \"app:8000\", \"job\": \"aetherforge-app\"}, \"value\": [1796398429.723, \"34742272\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": ""
+        },
+        {
+          "role": "user",
+          "content": "You have not collected all required telemetry. Please call the missing approved tools now: Prometheus metrics still to collect: avg_latency, error_rate, request_rate Application health still needs to be collected."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"request_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+          "content": "{\"metric\": \"request_rate\", \"time_range\": \"5m\", \"promql\": \"sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m]))\", \"unit\": \"requests_per_second\", \"measurement_status\": \"available\", \"measurement\": 0.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398430.932, \"0\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"avg_latency\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+          "content": "{\"metric\": \"avg_latency\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_request_duration_seconds_sum{job=\\\"aetherforge-app\\\"}[5m])) / sum(rate(aetherforge_http_request_duration_seconds_count{job=\\\"aetherforge-app\\\"}[5m]))) * 1000\", \"unit\": \"milliseconds\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398431.609, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"error_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+          "content": "{\"metric\": \"error_rate\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\",status=~\\\"5..\\\"}[5m])) or vector(0)) / sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398432.198, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+              "type": "function",
+              "function": {
+                "name": "get_application_health",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+          "content": "{\"http_status\": 200, \"response\": {\"status\": \"healthy\"}}"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "query_prometheus",
+            "description": "Read one approved Prometheus telemetry metric.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "cpu_usage",
+                    "memory_usage",
+                    "request_rate",
+                    "avg_latency",
+                    "error_rate"
+                  ]
+                }
+              },
+              "required": [
+                "metric"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_application_health",
+            "description": "Read the AetherForge application health endpoint.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto"
+    }
+  },
+  {
+    "event": "model_response",
+    "round": 6,
+    "response": {
+      "id": "chatcmpl-50da1738-a518-486d-a8d4-c0c137bc7372",
+      "object": "chat.completion",
+      "created": 1796398433,
+      "model": "openai/gpt-oss-20b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "reasoning": "We still need error_rate and application health. Also avg_latency is unavailable. Let's query error_rate.",
+            "tool_calls": [
+              {
+                "id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+                "type": "function",
+                "function": {
+                  "name": "query_prometheus",
+                  "arguments": "{\"metric\":\"error_rate\"}"
+                }
+              }
+            ]
+          },
+          "logprobs": null,
+          "finish_reason": "tool_calls"
+        }
+      ],
+      "usage": {
+        "queue_time": 0.312934752,
+        "prompt_tokens": 1220,
+        "prompt_time": 0.059140394,
+        "completion_tokens": 41,
+        "completion_time": 0.044810826,
+        "total_tokens": 1261,
+        "total_time": 0.10395122,
+        "prompt_tokens_details": {
+          "cached_tokens": 768
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 21
+        }
+      },
+      "usage_breakdown": null,
+      "system_fingerprint": "fp_a4315eb300",
+      "x_groq": {
+        "id": "req_01m90v1h1qefas95aps2xwyzhn",
+        "seed": 843978088
+      },
+      "service_tier": "on_demand"
+    }
+  },
+  {
+    "event": "tool_execution",
+    "round": 6,
+    "tool_name": "query_prometheus",
+    "arguments": {
+      "metric": "error_rate"
+    },
+    "result": {
+      "metric": "error_rate",
+      "time_range": "5m",
+      "promql": "(sum(rate(aetherforge_http_requests_total{job=\"aetherforge-app\",status=~\"5..\"}[5m])) or vector(0)) / sum(rate(aetherforge_http_requests_total{job=\"aetherforge-app\"}[5m])) * 100",
+      "unit": "percent",
+      "measurement_status": "unavailable",
+      "measurement": null,
+      "prometheus_response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1796398432.198,
+                "NaN"
+              ]
+            }
+          ]
+        }
+      },
+      "error": "Measurement is not a finite number."
+    }
+  },
+  {
+    "event": "model_request",
+    "round": 7,
+    "payload": {
+      "model": "openai/gpt-oss-20b",
+      "temperature": 0.1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "\nYou are the AetherForge read-only Cloud Telemetry Analyst.\n\nYou have access to two approved read-only tools:\n1. query_prometheus\n2. get_application_health\n\nMANDATORY TOOL-CALLING RULES:\n\n1. Collect all five approved Prometheus metrics:\n   cpu_usage, memory_usage, request_rate, avg_latency, error_rate.\n\n2. Also collect application health.\n\n3. Use the approved tools to collect this information.\n   Do not claim that telemetry was collected unless tool results\n   were actually received.\n\n4. Never invent telemetry values.\n5. Never treat unavailable measurements as zero.\n6. Use only actual tool results as evidence.\n7. Never attempt infrastructure modifications.\n8. Do not claim that infrastructure has been changed.\n9. Distinguish observations from possible causes.\n10. Low request rate alone does not prove a problem.\n11. Explain unavailable measurements.\n12. Recommendations must be read-only or require human approval.\n13. Every recommendation must have requires_human_approval=true.\n14. Risk must be exactly one of: low, medium, high.\n\nAfter receiving the tool results, analyse the telemetry.\n\nReturn ONLY valid JSON with these keys:\n\n{\n  \"status\": \"success\",\n  \"observation\": \"Short evidence-based summary\",\n  \"evidence\": [],\n  \"possible_causes\": [],\n  \"recommendations\": [\n    {\n      \"action\": \"Recommendation\",\n      \"risk\": \"low\",\n      \"requires_human_approval\": true\n    }\n  ],\n  \"missing_information\": [],\n  \"limitations\": []\n}\n\nEach evidence item must contain:\nmetric, observed_value, unit, time_window.\n\nDo not include unavailable measurements as numeric evidence.\n"
+        },
+        {
+          "role": "user",
+          "content": "Collect all five approved Prometheus metrics and application health using the available tools. After receiving the tool results, analyse the data and return the required JSON."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"cpu_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+          "content": "{\"metric\": \"cpu_usage\", \"time_range\": \"5m\", \"promql\": \"sum(rate(process_cpu_seconds_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent_of_one_cpu_core\", \"measurement_status\": \"available\", \"measurement\": 0.04561387503903523, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398429.016, \"0.04561387503903523\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"memory_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+          "content": "{\"metric\": \"memory_usage\", \"time_range\": \"5m\", \"promql\": \"process_resident_memory_bytes{job=\\\"aetherforge-app\\\"}\", \"unit\": \"bytes\", \"measurement_status\": \"available\", \"measurement\": 34742272.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {\"__name__\": \"process_resident_memory_bytes\", \"instance\": \"app:8000\", \"job\": \"aetherforge-app\"}, \"value\": [1796398429.723, \"34742272\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": ""
+        },
+        {
+          "role": "user",
+          "content": "You have not collected all required telemetry. Please call the missing approved tools now: Prometheus metrics still to collect: avg_latency, error_rate, request_rate Application health still needs to be collected."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"request_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+          "content": "{\"metric\": \"request_rate\", \"time_range\": \"5m\", \"promql\": \"sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m]))\", \"unit\": \"requests_per_second\", \"measurement_status\": \"available\", \"measurement\": 0.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398430.932, \"0\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"avg_latency\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+          "content": "{\"metric\": \"avg_latency\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_request_duration_seconds_sum{job=\\\"aetherforge-app\\\"}[5m])) / sum(rate(aetherforge_http_request_duration_seconds_count{job=\\\"aetherforge-app\\\"}[5m]))) * 1000\", \"unit\": \"milliseconds\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398431.609, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"error_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+          "content": "{\"metric\": \"error_rate\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\",status=~\\\"5..\\\"}[5m])) or vector(0)) / sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398432.198, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+              "type": "function",
+              "function": {
+                "name": "get_application_health",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+          "content": "{\"http_status\": 200, \"response\": {\"status\": \"healthy\"}}"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "query_prometheus",
+            "description": "Read one approved Prometheus telemetry metric.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "cpu_usage",
+                    "memory_usage",
+                    "request_rate",
+                    "avg_latency",
+                    "error_rate"
+                  ]
+                }
+              },
+              "required": [
+                "metric"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_application_health",
+            "description": "Read the AetherForge application health endpoint.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto"
+    }
+  },
+  {
+    "event": "model_response",
+    "round": 7,
+    "response": {
+      "id": "chatcmpl-d378835c-e3d7-462e-8412-ed4d8b379412",
+      "object": "chat.completion",
+      "created": 1796398434,
+      "model": "openai/gpt-oss-20b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "reasoning": "We still need application health.",
+            "tool_calls": [
+              {
+                "id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+                "type": "function",
+                "function": {
+                  "name": "get_application_health",
+                  "arguments": "{}"
+                }
+              }
+            ]
+          },
+          "logprobs": null,
+          "finish_reason": "tool_calls"
+        }
+      ],
+      "usage": {
+        "queue_time": 0.382919083,
+        "prompt_tokens": 1401,
+        "prompt_time": 0.179893392,
+        "completion_tokens": 56,
+        "completion_time": 0.06097013,
+        "total_tokens": 1457,
+        "total_time": 0.240863522,
+        "completion_tokens_details": {
+          "reasoning_tokens": 7
+        }
+      },
+      "usage_breakdown": null,
+      "system_fingerprint": "fp_487ff4efc6",
+      "x_groq": {
+        "id": "req_01m90v1hnfec78vr3prvjdm8xj",
+        "seed": 136345549
+      },
+      "service_tier": "on_demand"
+    }
+  },
+  {
+    "event": "tool_execution",
+    "round": 7,
+    "tool_name": "get_application_health",
+    "arguments": {},
+    "result": {
+      "http_status": 200,
+      "response": {
+        "status": "healthy"
+      }
+    }
+  },
+  {
+    "event": "model_request",
+    "round": 8,
+    "payload": {
+      "model": "openai/gpt-oss-20b",
+      "temperature": 0.1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "\nYou are the AetherForge read-only Cloud Telemetry Analyst.\n\nYou have access to two approved read-only tools:\n1. query_prometheus\n2. get_application_health\n\nMANDATORY TOOL-CALLING RULES:\n\n1. Collect all five approved Prometheus metrics:\n   cpu_usage, memory_usage, request_rate, avg_latency, error_rate.\n\n2. Also collect application health.\n\n3. Use the approved tools to collect this information.\n   Do not claim that telemetry was collected unless tool results\n   were actually received.\n\n4. Never invent telemetry values.\n5. Never treat unavailable measurements as zero.\n6. Use only actual tool results as evidence.\n7. Never attempt infrastructure modifications.\n8. Do not claim that infrastructure has been changed.\n9. Distinguish observations from possible causes.\n10. Low request rate alone does not prove a problem.\n11. Explain unavailable measurements.\n12. Recommendations must be read-only or require human approval.\n13. Every recommendation must have requires_human_approval=true.\n14. Risk must be exactly one of: low, medium, high.\n\nAfter receiving the tool results, analyse the telemetry.\n\nReturn ONLY valid JSON with these keys:\n\n{\n  \"status\": \"success\",\n  \"observation\": \"Short evidence-based summary\",\n  \"evidence\": [],\n  \"possible_causes\": [],\n  \"recommendations\": [\n    {\n      \"action\": \"Recommendation\",\n      \"risk\": \"low\",\n      \"requires_human_approval\": true\n    }\n  ],\n  \"missing_information\": [],\n  \"limitations\": []\n}\n\nEach evidence item must contain:\nmetric, observed_value, unit, time_window.\n\nDo not include unavailable measurements as numeric evidence.\n"
+        },
+        {
+          "role": "user",
+          "content": "Collect all five approved Prometheus metrics and application health using the available tools. After receiving the tool results, analyse the data and return the required JSON."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"cpu_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_3458f695-fe9f-446f-b097-e6ebdb7cb8bf",
+          "content": "{\"metric\": \"cpu_usage\", \"time_range\": \"5m\", \"promql\": \"sum(rate(process_cpu_seconds_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent_of_one_cpu_core\", \"measurement_status\": \"available\", \"measurement\": 0.04561387503903523, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398429.016, \"0.04561387503903523\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"memory_usage\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_cd24fe15-5ac4-4c8d-b2f9-f419ee0f89fa",
+          "content": "{\"metric\": \"memory_usage\", \"time_range\": \"5m\", \"promql\": \"process_resident_memory_bytes{job=\\\"aetherforge-app\\\"}\", \"unit\": \"bytes\", \"measurement_status\": \"available\", \"measurement\": 34742272.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {\"__name__\": \"process_resident_memory_bytes\", \"instance\": \"app:8000\", \"job\": \"aetherforge-app\"}, \"value\": [1796398429.723, \"34742272\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": ""
+        },
+        {
+          "role": "user",
+          "content": "You have not collected all required telemetry. Please call the missing approved tools now: Prometheus metrics still to collect: avg_latency, error_rate, request_rate Application health still needs to be collected."
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"request_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_69362ec4-8aa0-4fa2-910e-769f86997f90",
+          "content": "{\"metric\": \"request_rate\", \"time_range\": \"5m\", \"promql\": \"sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m]))\", \"unit\": \"requests_per_second\", \"measurement_status\": \"available\", \"measurement\": 0.0, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398430.932, \"0\"]}]}}}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"avg_latency\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_f2a8892a-9c13-4acc-adec-9f9924cec7f9",
+          "content": "{\"metric\": \"avg_latency\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_request_duration_seconds_sum{job=\\\"aetherforge-app\\\"}[5m])) / sum(rate(aetherforge_http_request_duration_seconds_count{job=\\\"aetherforge-app\\\"}[5m]))) * 1000\", \"unit\": \"milliseconds\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398431.609, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+              "type": "function",
+              "function": {
+                "name": "query_prometheus",
+                "arguments": "{\"metric\":\"error_rate\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_6dca7d82-15e9-45c1-a675-743ae11d4f34",
+          "content": "{\"metric\": \"error_rate\", \"time_range\": \"5m\", \"promql\": \"(sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\",status=~\\\"5..\\\"}[5m])) or vector(0)) / sum(rate(aetherforge_http_requests_total{job=\\\"aetherforge-app\\\"}[5m])) * 100\", \"unit\": \"percent\", \"measurement_status\": \"unavailable\", \"measurement\": null, \"prometheus_response\": {\"status\": \"success\", \"data\": {\"resultType\": \"vector\", \"result\": [{\"metric\": {}, \"value\": [1796398432.198, \"NaN\"]}]}}, \"error\": \"Measurement is not a finite number.\"}"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+              "type": "function",
+              "function": {
+                "name": "get_application_health",
+                "arguments": "{}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "fc_0941b886-f63a-40ed-bfc8-3c4eafc4096e",
+          "content": "{\"http_status\": 200, \"response\": {\"status\": \"healthy\"}}"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "query_prometheus",
+            "description": "Read one approved Prometheus telemetry metric.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "cpu_usage",
+                    "memory_usage",
+                    "request_rate",
+                    "avg_latency",
+                    "error_rate"
+                  ]
+                }
+              },
+              "required": [
+                "metric"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "get_application_health",
+            "description": "Read the AetherForge application health endpoint.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "tool_choice": "auto"
+    }
+  },
+  {
+    "event": "model_response",
+    "round": 8,
+    "response": {
+      "id": "chatcmpl-3554fc60-0a59-41ba-8209-50758733d8bd",
+      "object": "chat.completion",
+      "created": 1796398436,
+      "model": "openai/gpt-oss-20b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```json\n{\n  \"status\": \"success\",\n  \"observation\": \"CPU usage is very low (≈4.6 % of a core) and memory usage is 34.7 MiB. The request rate is 0 req/s, indicating no traffic in the last 5 minutes. Application health reports \\\"healthy\\\". Latency and error metrics are unavailable due to division by zero (no requests).\",\n  \"evidence\": [\n    {\n      \"metric\": \"cpu_usage\",\n      \"observed_value\": 0.04561387503903523,\n      \"unit\": \"percent_of_one_cpu_core\",\n      \"time_window\": \"5m\"\n    },\n    {\n      \"metric\": \"memory_usage\",\n      \"observed_value\": 34742272.0,\n      \"unit\": \"bytes\",\n      \"time_window\": \"5m\"\n    },\n    {\n      \"metric\": \"request_rate\",\n      \"observed_value\": 0.0,\n      \"unit\": \"requests_per_second\",\n      \"time_window\": \"5m\"\n    }\n  ],\n  \"possible_causes\": [\n    \"No external traffic is reaching the application (e.g., ingress misconfiguration or service not exposed).\",\n    \"The application is currently idle or in maintenance mode.\",\n    \"Network routing issues preventing requests from reaching the pod.\"\n  ],\n  \"recommendations\": [\n    {\n      \"action\": \"Verify that the ingress controller or load balancer is correctly routing traffic to the AetherForge application.\",\n      \"risk\": \"low\",\n      \"requires_human_approval\": true\n    },\n    {\n      \"action\": \"Check the service and pod labels/annotations to ensure they match the ingress rules.\",\n      \"risk\": \"low\",\n      \"requires_human_approval\": true\n    },\n    {\n      \"action\": \"Confirm that the application is not in a maintenance or idle state (e.g., no scheduled downtime).\",\n      \"risk\": \"low\",\n      \"requires_human_approval\": true\n    }\n  ],\n  \"missing_information\": [\n    \"avg_latency\",\n    \"error_rate\"\n  ],\n  \"limitations\": [\n    \"Latency and error metrics are unavailable because no requests were observed, leading to NaN values.\",\n    \"The current telemetry snapshot reflects a 5‑minute window; longer‑term trends are not captured.\"\n  ]\n}\n```",
+            "reasoning": "We have collected all metrics: cpu_usage, memory_usage, request_rate, avg_latency (unavailable), error_rate (unavailable). Application health: healthy.\n\nWe need to produce JSON with keys: status, observation, evidence, possible_causes, recommendations, missing_information, limitations.\n\nEvidence: include only available metrics. So include cpu_usage, memory_usage, request_rate. avg_latency and error_rate are unavailable, so not included as numeric evidence. But we should mention missing information maybe in missing_information.\n\nPossible causes: request_rate 0.0 indicates no traffic. Could be due to deployment not receiving traffic, network misconfiguration, or service not exposed. Also avg_latency and error_rate unavailable due to NaN, maybe due to division by zero because no requests. So possible causes: low traffic leads to NaN metrics.\n\nObservation: short evidence-based summary: CPU low, memory moderate, request rate zero, health OK.\n\nRecommendations: each with requires_human_approval true, risk low. Provide recommendation to investigate traffic routing, check ingress, verify service endpoints, etc.\n\nMissing_information: avg_latency, error_rate.\n\nLimitations: metrics unavailable due to no traffic, NaN.\n\nWe must ensure JSON format exactly. Provide evidence array with objects: metric, observed_value, unit, time_window. For time_window, we can use \"5m\" as per queries.\n\nLet's craft.\n\nAlso note that request_rate is 0.0 requests per second. Provide that.\n\nOk."
+          },
+          "logprobs": null,
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "queue_time": 0.285838629,
+        "prompt_tokens": 1439,
+        "prompt_time": 0.0789041,
+        "completion_tokens": 803,
+        "completion_time": 0.853713667,
+        "total_tokens": 2242,
+        "total_time": 0.932617767,
+        "completion_tokens_details": {
+          "reasoning_tokens": 299
+        }
+      },
+      "usage_breakdown": null,
+      "system_fingerprint": "fp_9340e7d14d",
+      "x_groq": {
+        "id": "req_01m90v1jg3e24r70crs65wh9c9",
+        "seed": 1744074421
+      },
+      "service_tier": "on_demand"
+    }
+  },
+  {
+    "event": "final_model_response",
+    "round": 8,
+    "content": "```json\n{\n  \"status\": \"success\",\n  \"observation\": \"CPU usage is very low (≈4.6 % of a core) and memory usage is 34.7 MiB. The request rate is 0 req/s, indicating no traffic in the last 5 minutes. Application health reports \\\"healthy\\\". Latency and error metrics are unavailable due to division by zero (no requests).\",\n  \"evidence\": [\n    {\n      \"metric\": \"cpu_usage\",\n      \"observed_value\": 0.04561387503903523,\n      \"unit\": \"percent_of_one_cpu_core\",\n      \"time_window\": \"5m\"\n    },\n    {\n      \"metric\": \"memory_usage\",\n      \"observed_value\": 34742272.0,\n      \"unit\": \"bytes\",\n      \"time_window\": \"5m\"\n    },\n    {\n      \"metric\": \"request_rate\",\n      \"observed_value\": 0.0,\n      \"unit\": \"requests_per_second\",\n      \"time_window\": \"5m\"\n    }\n  ],\n  \"possible_causes\": [\n    \"No external traffic is reaching the application (e.g., ingress misconfiguration or service not exposed).\",\n    \"The application is currently idle or in maintenance mode.\",\n    \"Network routing issues preventing requests from reaching the pod.\"\n  ],\n  \"recommendations\": [\n    {\n      \"action\": \"Verify that the ingress controller or load balancer is correctly routing traffic to the AetherForge application.\",\n      \"risk\": \"low\",\n      \"requires_human_approval\": true\n    },\n    {\n      \"action\": \"Check the service and pod labels/annotations to ensure they match the ingress rules.\",\n      \"risk\": \"low\",\n      \"requires_human_approval\": true\n    },\n    {\n      \"action\": \"Confirm that the application is not in a maintenance or idle state (e.g., no scheduled downtime).\",\n      \"risk\": \"low\",\n      \"requires_human_approval\": true\n    }\n  ],\n  \"missing_information\": [\n    \"avg_latency\",\n    \"error_rate\"\n  ],\n  \"limitations\": [\n    \"Latency and error metrics are unavailable because no requests were observed, leading to NaN values.\",\n    \"The current telemetry snapshot reflects a 5‑minute window; longer‑term trends are not captured.\"\n  ]\n}\n```"
+  }
+]
