@@ -37,3 +37,7 @@ Deploy a containerized application on AWS EC2, collect operational metrics with 
 ## Safety principle
 
 The prototype can generate recommendations, but it must not automatically modify cloud infrastructure.
+
+## Milestone 2 minimal prototype
+
+Rohith's model configuration, client, schemas and request-only evidence are in [milestone2/model](milestone2/model/README.md). This is separate from the earlier Milestone 1 deployment and does not claim a completed model-driven end-to-end PoC.
