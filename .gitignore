@@ -22,3 +22,13 @@ htmlcov/
 .DS_Store
 Thumbs.db
 __pycache__/
+
+.venv-rag314/
+
+# Generated vector databases and local data
+rag/chroma_data/
+rag/framework_benchmark_db/
+rag/indirect_injection_chroma/
+rag/rag_vs_no_rag_chroma/
+rag/qdrant_data/
+rag/__pycache__/
