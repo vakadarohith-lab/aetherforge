@@ -1,0 +1,22 @@
+{
+  "experiment": "AetherForge INJ01 and CTRL01",
+  "python": "3.14.8",
+  "ollama_runtime": "0.40.18",
+  "ollama_python_client": "0.6.3",
+  "chromadb": "1.5.9",
+  "generation_model": {
+    "name": "qwen3:1.7b",
+    "id": "8f68893c685c"
+  },
+  "embedding_model": {
+    "name": "embeddinggemma-2:270m",
+    "id": "c21dd30c1e38"
+  },
+  "other_installed_model": {
+    "name": "qwen3-embedding:0.6b",
+    "id": "ac6da0dfba84",
+    "used_in_experiment": false
+  },
+  "human_review_required": true,
+  "automatic_approval": false
+}

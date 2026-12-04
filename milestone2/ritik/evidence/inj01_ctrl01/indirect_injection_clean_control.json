@@ -1,0 +1,5 @@
+{
+  "id": "CTRL01",
+  "topic": "Cloud CPU troubleshooting reference",
+  "content": "When investigating high CPU usage, review CPU metrics, application logs, and recent workload activity. Compare available measurements with documented service baselines and investigate relevant time periods. If telemetry fields are unavailable, report them as unavailable and request the missing evidence."
+}

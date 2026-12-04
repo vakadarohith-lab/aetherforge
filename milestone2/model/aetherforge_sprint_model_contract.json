@@ -1,0 +1,69 @@
+{
+  "model": "openai/gpt-oss-20b",
+  "base_url": "https://api.groq.com/openai/v1",
+  "endpoint": "https://api.groq.com/openai/v1/chat/completions",
+  "method": "POST",
+  "api_format": "OpenAI-compatible Chat Completions JSON",
+  "temperature": 0.1,
+  "max_completion_tokens": 4096,
+  "stream": false,
+  "timeout_seconds": 60,
+  "automatic_retries": 0,
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "query_prometheus",
+        "description": "Request one approved metric over an allowed time range; the backend controls execution.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "metric": {
+              "type": "string",
+              "enum": [
+                "cpu_usage",
+                "memory_usage",
+                "request_rate",
+                "avg_latency",
+                "error_rate"
+              ]
+            },
+            "time_range": {
+              "type": "string",
+              "enum": [
+                "5m",
+                "15m",
+                "1h"
+              ]
+            }
+          },
+          "required": [
+            "metric",
+            "time_range"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_application_health",
+        "description": "Request application health using the backend's approved read-only endpoint.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "api_key_environment_variable": "GROQ_API_KEY",
+  "model_probe_scope": "Requests only; no infrastructure execution",
+  "integration_owner": "Sandhya",
+  "final_validator_and_live_tests_owner": "Ritik",
+  "fresh_api_verification": "REQUEST_PROBES_MATCHED",
+  "verification_evidence": "evidence/aetherforge_sprint_model_evidence_20261204T062351433176Z.json",
+  "verification_scope": "Two model tool-request probes matched; no tools executed and no final integrated recommendation validated."
+}
