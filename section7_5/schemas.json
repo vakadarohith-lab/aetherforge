@@ -1,0 +1,85 @@
+
+{
+  "tool_schema": {
+    "type": "function",
+    "function": {
+      "name": "get_telemetry_analysis",
+      "description": "Retrieve read-only AetherForge telemetry analysis.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "service": {
+        "type": "string"
+      },
+      "evidence": {
+        "type": "object",
+        "properties": {
+          "average_latency_seconds": {
+            "type": ["number", "null"]
+          },
+          "http_5xx_error_rate": {
+            "type": ["number", "null"]
+          }
+        },
+        "required": [
+          "average_latency_seconds",
+          "http_5xx_error_rate"
+        ],
+        "additionalProperties": false
+      },
+      "recommendations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "issue": {
+              "type": "string"
+            },
+            "severity": {
+              "type": "string",
+              "enum": ["warning", "critical"]
+            },
+            "recommendation": {
+              "type": "string"
+            },
+            "observed_value_seconds": {
+              "type": "number"
+            },
+            "observed_value": {
+              "type": "number"
+            },
+            "threshold_seconds": {
+              "type": "number"
+            },
+            "threshold": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "issue",
+            "severity",
+            "recommendation"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "service",
+      "evidence",
+      "recommendations",
+      "note"
+    ],
+    "additionalProperties": false
+  }
+}

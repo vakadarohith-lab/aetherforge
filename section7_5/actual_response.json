@@ -1,0 +1,11 @@
+{
+    "evidence":  {
+                     "average_latency_seconds":  0.0002,
+                     "http_5xx_error_rate":  0.0
+                 },
+    "note":  "Recommendations only; no infrastructure changes are made.",
+    "recommendations":  [
+
+                        ],
+    "service":  "AetherForge Telemetry Analysis"
+}
