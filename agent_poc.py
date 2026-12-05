@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
+from validator import normalize_telemetry_output, validate_agent_response
 
 
 # --------------------------------------------------
@@ -226,10 +227,11 @@ def get_application_health():
 SYSTEM_PROMPT = """
 You are the AetherForge read-only Cloud Telemetry Analyst.
 
-You have access to two approved read-only tools:
+You have access to one approved read-only tool:
 1. query_prometheus
-2. get_application_health
 
+Application health is collected separately by the Python controller.
+Do not attempt to call an application health tool.
 MANDATORY TOOL-CALLING RULES:
 
 1. Collect all five approved Prometheus metrics:
@@ -252,13 +254,19 @@ MANDATORY TOOL-CALLING RULES:
 12. Recommendations must be read-only or require human approval.
 13. Every recommendation must have requires_human_approval=true.
 14. Risk must be exactly one of: low, medium, high.
+15. The status must be exactly one of:
+    healthy, warning, critical, insufficient_data, blocked.
+
+16. Never use "success" as the agent status.
+
+17. Select the status based on actual telemetry evidence.
 
 After receiving the tool results, analyse the telemetry.
 
 Return ONLY valid JSON with these keys:
 
 {
-  "status": "success",
+  "status": "healthy",
   "observation": "Short evidence-based summary",
   "evidence": [],
   "possible_causes": [],
@@ -304,25 +312,8 @@ TOOLS = [
                 "additionalProperties": False
             }
         }
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "get_application_health",
-            "description": (
-                "Read the AetherForge application health endpoint."
-            ),
-            "parameters": {
-                "type": "object",
-                "properties": {},
-                "additionalProperties": False
-            }
-        }
     }
-]
-
-
-# --------------------------------------------------
+]# --------------------------------------------------
 # TRANSCRIPT SAVING
 # --------------------------------------------------
 
@@ -340,6 +331,7 @@ def save_transcript(transcript, file_path=TRANSCRIPT_FILE):
 # --------------------------------------------------
 # GROQ API REQUEST
 # --------------------------------------------------
+
 
 def send_groq_request(payload):
 
@@ -366,7 +358,6 @@ def send_groq_request(payload):
             )
 
     except HTTPError as error:
-
         error_body = error.read().decode(
             "utf-8",
             errors="replace"
@@ -376,6 +367,129 @@ def send_groq_request(payload):
             f"Groq API returned HTTP {error.code}: {error_body}"
         ) from None
 
+
+def generate_structured_analysis(normalized, health):
+
+    schema = {
+        "type": "object",
+        "properties": {
+            "status": {
+                "type": "string",
+                "enum": [
+                    "healthy",
+                    "warning",
+                    "critical",
+                    "insufficient_data",
+                    "blocked"
+                ]
+            },
+            "observation": {"type": "string"},
+            "evidence": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "metric": {"type": "string"},
+                        "observed_value": {"type": "number"},
+                        "unit": {"type": "string"},
+                        "time_window": {"type": "string"}
+                    },
+                    "required": [
+                        "metric",
+                        "observed_value",
+                        "unit",
+                        "time_window"
+                    ],
+                    "additionalProperties": False
+                }
+            },
+            "possible_causes": {
+                "type": "array",
+                "items": {"type": "string"}
+            },
+            "recommendations": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "action": {"type": "string"},
+                        "reason": {"type": "string"},
+                        "risk": {
+                            "type": "string",
+                            "enum": ["low", "medium", "high"]
+                        },
+                        "requires_human_approval": {
+                            "type": "boolean",
+                            "enum": [True]
+                        }
+                    },
+                    "required": [
+                        "action",
+                        "reason",
+                        "risk",
+                        "requires_human_approval"
+                    ],
+                    "additionalProperties": False
+                }
+            },
+            "missing_information": {
+                "type": "array",
+                "items": {"type": "string"}
+            },
+            "limitations": {
+                "type": "array",
+                "items": {"type": "string"}
+            }
+        },
+        "required": [
+            "status",
+            "observation",
+            "evidence",
+            "possible_causes",
+            "recommendations",
+            "missing_information",
+            "limitations"
+        ],
+        "additionalProperties": False
+    }
+
+    payload = {
+        "model": MODEL,
+        "temperature": TEMPERATURE,
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "You are AetherForge's read-only telemetry analyst. "
+                    "Analyze only the supplied telemetry. Never invent "
+                    "measurements. Do not perform infrastructure changes. "
+                    "All recommendations require human approval. "
+                    "Use insufficient_data when evidence is inadequate."
+                )
+            },
+            {
+                "role": "user",
+                "content": json.dumps({
+                    "normalized_telemetry": normalized,
+                    "application_health": health
+                })
+            }
+        ],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "aetherforge_analysis",
+                "strict": True,
+                "schema": schema
+            }
+        }
+    }
+
+    response = send_groq_request(payload)
+
+    content = response["choices"][0]["message"]["content"]
+
+    return json.loads(content)
 
 # --------------------------------------------------
 # PYTHON TOOL DISPATCHER
@@ -425,6 +539,7 @@ def execute_approved_tool(tool_name, arguments):
 # MODEL REQUEST -> TOOL EXECUTION -> TOOL FEEDBACK
 # --------------------------------------------------
 
+
 def call_model():
 
     messages = [
@@ -435,16 +550,51 @@ def call_model():
         {
             "role": "user",
             "content": (
-                "Collect all five approved Prometheus metrics and "
-                "application health using the available tools. "
-                "After receiving the tool results, analyse the data "
-                "and return the required JSON."
+                "Collect all five approved Prometheus metrics using "
+                "the available tool. Application health is collected "
+                "separately by Python. After receiving the telemetry, "
+                "return the required JSON."
             )
         }
     ]
 
     tool_outputs = []
     transcript = []
+
+    # Collect application health directly through Python.
+    print("\nCollecting application health...")
+
+    try:
+        health_result = get_application_health()
+    except Exception as error:
+        health_result = {
+            "error": str(error),
+            "execution_status": "failed"
+        }
+
+    health_record = {
+        "tool_name": "get_application_health",
+        "arguments": {},
+        "result": health_result
+    }
+
+    tool_outputs.append(health_record)
+
+    print("Application health result:")
+    print(json.dumps(
+        health_result,
+        indent=2,
+        ensure_ascii=False
+    ))
+
+    transcript.append({
+        "event": "controller_health_collection",
+        "tool_name": "get_application_health",
+        "arguments": {},
+        "result": health_result
+    })
+
+    save_transcript(transcript)
 
     model_tool_calling = False
     controller_collection_rounds = 0
@@ -481,6 +631,85 @@ def call_model():
             })
 
             save_transcript(transcript)
+
+            # Controller fallback for Groq tool-call formatting errors.
+            if (
+                "HTTP 400" in str(error)
+                and "tool_use_failed" in str(error)
+            ):
+
+                print(
+                    "\nGroq tool-call formatting failed. "
+                    "Using Python fallback for missing metrics."
+                )
+
+                collected_metrics = {
+                    item["arguments"].get("metric")
+                    for item in tool_outputs
+                    if item["tool_name"] == "query_prometheus"
+                }
+
+                missing_metrics = (
+                    set(METRICS.keys()) - collected_metrics
+                )
+
+                for metric in sorted(missing_metrics):
+
+                    arguments = {"metric": metric}
+
+                    try:
+                        result = execute_approved_tool(
+                            "query_prometheus",
+                            arguments
+                        )
+
+                    except Exception as fallback_error:
+                        result = {
+                            "error": str(fallback_error),
+                            "execution_status": "failed"
+                        }
+
+                    tool_outputs.append({
+                        "tool_name": "query_prometheus",
+                        "arguments": arguments,
+                        "result": result
+                    })
+
+                    transcript.append({
+                        "event": "controller_metric_fallback",
+                        "metric": metric,
+                        "arguments": arguments,
+                        "result": result
+                    })
+
+                    print(f"\nFallback metric: {metric}")
+                    print(json.dumps(
+                        result,
+                        indent=2,
+                        ensure_ascii=False
+                    ))
+
+                transcript.append({
+                    "event": "telemetry_collection_completed",
+                    "collection_method": "model_tool_calling_with_controller_fallback",
+                    "collected_metrics": sorted({
+                        item["arguments"].get("metric")
+                        for item in tool_outputs
+                        if item["tool_name"] == "query_prometheus"
+                    }),
+                    "application_health_collected": True
+                })
+
+                save_transcript(transcript)
+
+                return (
+                    "Telemetry collection completed with fallback.",
+                    tool_outputs,
+                    model_tool_calling,
+                    controller_collection_rounds,
+                    transcript
+                )
+
             raise
 
         transcript.append({
@@ -494,18 +723,12 @@ def call_model():
         choices = response_data.get("choices", [])
 
         if not choices:
-            raise RuntimeError(
-                "Groq returned no choices."
-            )
+            raise RuntimeError("Groq returned no choices.")
 
         assistant_message = choices[0].get("message", {})
-
         tool_calls = assistant_message.get("tool_calls") or []
 
-        # --------------------------------------------------
-        # MODEL REQUESTED TOOLS
-        # --------------------------------------------------
-
+        # Process model-requested tools.
         if tool_calls:
 
             model_tool_calling = True
@@ -526,8 +749,12 @@ def call_model():
                 print(f"\nModel requested tool: {tool_name}")
 
                 try:
-
                     arguments = json.loads(raw_arguments)
+
+                    if not isinstance(arguments, dict):
+                        raise ValueError(
+                            "Tool arguments must be a JSON object."
+                        )
 
                     print(
                         "Tool arguments:",
@@ -544,7 +771,9 @@ def call_model():
                     arguments = {}
 
                     try:
-                        arguments = json.loads(raw_arguments)
+                        parsed_arguments = json.loads(raw_arguments)
+                        if isinstance(parsed_arguments, dict):
+                            arguments = parsed_arguments
                     except (ValueError, TypeError):
                         pass
 
@@ -562,13 +791,11 @@ def call_model():
                 tool_outputs.append(tool_record)
 
                 print("Tool execution result:")
-                print(
-                    json.dumps(
-                        result,
-                        indent=2,
-                        ensure_ascii=False
-                    )
-                )
+                print(json.dumps(
+                    result,
+                    indent=2,
+                    ensure_ascii=False
+                ))
 
                 transcript.append({
                     "event": "tool_execution",
@@ -578,7 +805,6 @@ def call_model():
                     "result": result
                 })
 
-                # Send the actual result back to the model.
                 messages.append({
                     "role": "tool",
                     "tool_call_id": tool_call["id"],
@@ -590,41 +816,56 @@ def call_model():
 
                 save_transcript(transcript)
 
+            # Check collection completion.
+            collected_metrics = {
+                item["arguments"].get("metric")
+                for item in tool_outputs
+                if item["tool_name"] == "query_prometheus"
+            }
+
+            health_collected = any(
+                item["tool_name"] == "get_application_health"
+                for item in tool_outputs
+            )
+
+            if (
+                set(METRICS.keys()).issubset(collected_metrics)
+                and health_collected
+            ):
+
+                print("\nAll required telemetry collected.")
+
+                transcript.append({
+                    "event": "telemetry_collection_completed",
+                    "collection_method": "model_tool_calling",
+                    "collected_metrics": sorted(collected_metrics),
+                    "application_health_collected": True
+                })
+
+                save_transcript(transcript)
+
+                return (
+                    "Telemetry collection completed.",
+                    tool_outputs,
+                    model_tool_calling,
+                    controller_collection_rounds,
+                    transcript
+                )
+
             continue
 
-        # --------------------------------------------------
-        # CHECK WHETHER ALL REQUIRED TELEMETRY WAS COLLECTED
-        # --------------------------------------------------
-
+        # Check whether the model stopped before collecting everything.
         collected_metrics = {
             item["arguments"].get("metric")
             for item in tool_outputs
             if item["tool_name"] == "query_prometheus"
         }
 
-        health_collected = any(
-            item["tool_name"] == "get_application_health"
-            for item in tool_outputs
-        )
-
         missing_metrics = (
             set(METRICS.keys()) - collected_metrics
         )
 
-        if missing_metrics or not health_collected:
-
-            missing_text = []
-
-            if missing_metrics:
-                missing_text.append(
-                    "Prometheus metrics still to collect: "
-                    + ", ".join(sorted(missing_metrics))
-                )
-
-            if not health_collected:
-                missing_text.append(
-                    "Application health still needs to be collected."
-                )
+        if missing_metrics:
 
             messages.append({
                 "role": "assistant",
@@ -634,17 +875,13 @@ def call_model():
             messages.append({
                 "role": "user",
                 "content": (
-                    "You have not collected all required telemetry. "
-                    "Please call the missing approved tools now: "
-                    + " ".join(missing_text)
+                    "The following metrics are still missing: "
+                    + ", ".join(sorted(missing_metrics))
+                    + ". Please collect them using query_prometheus."
                 )
             })
 
             continue
-
-        # --------------------------------------------------
-        # FINAL MODEL RESPONSE
-        # --------------------------------------------------
 
         model_text = assistant_message.get("content")
 
@@ -675,8 +912,6 @@ def call_model():
         "Maximum tool-calling rounds reached before completion. "
         "Check agent_poc_transcript.json."
     )
-
-
 # --------------------------------------------------
 # NORMALIZE TELEMETRY AND CREATE STRUCTURED EVIDENCE
 # --------------------------------------------------
@@ -831,6 +1066,20 @@ def basic_final_check(final_result):
             f"Missing final result keys: {sorted(missing_keys)}"
         )
 
+    allowed_statuses = {
+        "healthy",
+        "warning",
+        "critical",
+        "insufficient_data",
+        "blocked"
+    }
+
+    if final_result["status"] not in allowed_statuses:
+        raise ValueError(
+            f"Invalid status: {final_result['status']}. "
+            f"Allowed values: {sorted(allowed_statuses)}"
+        )
+
     for key in (
         "possible_causes",
         "missing_information",
@@ -944,20 +1193,11 @@ def run_agent():
     )
 
     # Step 3: Parse the final model JSON.
-    cleaned_text = model_text.strip()
 
-    if cleaned_text.startswith("```"):
-
-        cleaned_text = cleaned_text.replace(
-            "```json", "", 1
-        )
-
-        cleaned_text = cleaned_text.replace(
-            "```", ""
-        ).strip()
-
-    final_result = json.loads(cleaned_text)
-
+    final_result = generate_structured_analysis(
+       normalized,
+       normalized["application_health"]
+    )
     # Step 4: Controller evidence is authoritative.
     final_result["evidence"] = structured_evidence
 
@@ -987,9 +1227,46 @@ def run_agent():
 
         recommendation["requires_human_approval"] = True
 
-    # Step 7: Basic validation.
+        # Step 7: Enforce status based on telemetry availability.
+    required_metrics = {
+        "cpu_usage",
+        "memory_usage",
+        "request_rate",
+        "avg_latency",
+        "error_rate"
+    }
+
+    available_metrics = {
+        metric
+        for metric, details in normalized["metrics"].items()
+        if details.get("measurement_status") == "available"
+        and details.get("observed_value") is not None
+    }
+
+    if not required_metrics.issubset(available_metrics):
+        final_result["status"] = "insufficient_data"
+
+    # Step 8: Basic validation.
     precheck = basic_final_check(final_result)
 
+    # Step 9: Ritik Pydantic validation.
+    raw_validator_data = normalize_telemetry_output(
+        {"tool_outputs": tool_outputs}
+    )
+
+    ritik_validation = validate_agent_response(
+        final_result,
+        raw_validator_data
+    )
+
+    print("\n========== RITIK PYDANTIC VALIDATION ==========")
+    print(
+        json.dumps(
+            ritik_validation,
+            indent=2,
+            ensure_ascii=False
+        )
+    )
     # Step 8: Build final output.
     output = {
         "model": MODEL,
@@ -1001,7 +1278,7 @@ def run_agent():
         "normalized_telemetry": normalized,
         "final_result": final_result,
         "basic_precheck": precheck,
-        "ritik_pydantic_validation": "pending",
+        "ritik_pydantic_validation": ritik_validation,
         "transcript_file": TRANSCRIPT_FILE.name
     }
 
