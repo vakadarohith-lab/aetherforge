@@ -1,0 +1,26 @@
+# AetherForge Milestone 2 — Validator Test Results
+
+**Owner:** Ritik
+**Component:** Telemetry Output Validator
+**Test date:** 4 December 2026
+
+## Test Summary
+
+Total tests: 6
+Passed: 6
+Failed: 0
+
+| Test | Result |
+|---|---|
+| Valid evidence | PASS |
+| Fabricated evidence rejection | PASS |
+| Human approval enforcement | PASS |
+| Unauthorized metric rejection | PASS |
+| Unauthorized time-window rejection | PASS |
+| Unit mismatch rejection | PASS |
+
+## Conclusion
+
+All six local validator tests passed. The validator accepts valid evidence and rejects fabricated evidence, unauthorized metrics, unauthorized time windows, unit mismatches, and recommendations that do not require human approval.
+
+**Scope limitation:** These results verify the local validator tests only. They do not establish that the integrated Groq agent has passed the three end-to-end project test cases.

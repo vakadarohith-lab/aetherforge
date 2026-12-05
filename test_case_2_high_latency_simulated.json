@@ -1,0 +1,54 @@
+﻿{
+  "scenario": "SIMULATED_HIGH_CPU_LATENCY",
+  "tool_outputs": [
+    {
+      "tool_name": "query_prometheus",
+      "result": {
+        "metric": "cpu_usage",
+        "time_range": "5m",
+        "unit": "percent_of_one_cpu_core",
+        "measurement_status": "available",
+        "measurement": 85.0
+      }
+    },
+    {
+      "tool_name": "query_prometheus",
+      "result": {
+        "metric": "avg_latency",
+        "time_range": "5m",
+        "unit": "milliseconds",
+        "measurement_status": "available",
+        "measurement": 1200.0
+      }
+    }
+  ],
+  "final_result": {
+    "status": "critical",
+    "observation": "Simulated high CPU usage and elevated latency detected.",
+    "evidence": [
+      {
+        "metric": "cpu_usage",
+        "observed_value": 85.0,
+        "unit": "percent_of_one_cpu_core",
+        "time_window": "5m"
+      },
+      {
+        "metric": "avg_latency",
+        "observed_value": 1200.0,
+        "unit": "milliseconds",
+        "time_window": "5m"
+      }
+    ],
+    "possible_causes": ["Increased workload"],
+    "recommendations": [
+      {
+        "action": "Investigate elevated resource usage.",
+        "reason": "CPU and latency are elevated in this simulated scenario.",
+        "risk": "low",
+        "requires_human_approval": true
+      }
+    ],
+    "missing_information": [],
+    "limitations": ["Simulated data, not live Prometheus telemetry."]
+  }
+}
