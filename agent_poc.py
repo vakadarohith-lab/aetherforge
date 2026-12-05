@@ -1227,7 +1227,7 @@ def run_agent():
 
         recommendation["requires_human_approval"] = True
 
-        # Step 7: Enforce status based on telemetry availability.
+    # Step 7: Enforce status based on telemetry availability.
     required_metrics = {
         "cpu_usage",
         "memory_usage",
@@ -1245,6 +1245,17 @@ def run_agent():
 
     if not required_metrics.issubset(available_metrics):
         final_result["status"] = "insufficient_data"
+
+    # Enforce status based on measured average latency (milliseconds).
+    else:
+        latency_details = normalized["metrics"].get("avg_latency", {})
+        latency_value = latency_details.get("observed_value")
+
+        if latency_value is not None:
+            if latency_value >= 1000:
+                final_result["status"] = "critical"
+            elif latency_value >= 500:
+                final_result["status"] = "warning"
 
     # Step 8: Basic validation.
     precheck = basic_final_check(final_result)
