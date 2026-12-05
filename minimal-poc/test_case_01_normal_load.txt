@@ -1,0 +1,139 @@
+# AETHERFORGE — TEST CASE 01: NORMAL LOAD
+
+**Project:** AetherForge — Cloud Integrated Agentic AI
+**Test:** TC-01 Normal Load
+**Model:** GPT-OSS 20B via Groq
+**Telemetry Source:** Prometheus
+**Application:** Flask
+**Validator:** Pydantic (`validator.py`)
+**Time Window:** 5 minutes
+
+---
+
+## 1. Test Objective
+
+Verify that the AetherForge Cloud Telemetry Analyst can collect live application metrics from Prometheus, analyze them using GPT-OSS 20B through Groq, and validate the model-generated evidence using the Pydantic validator.
+
+## 2. Application Health
+
+```json
+{
+    "status": "healthy"
+}
+```
+
+## 3. Live Telemetry Results
+
+All five metrics were successfully collected.
+
+| Metric          |        Observed Value | Unit                | Status    |
+| --------------- | --------------------: | ------------------- | --------- |
+| CPU usage       | 0.0009124407790840507 | cpu_cores           | Available |
+| Memory usage    |            35315712.0 | bytes               | Available |
+| Request rate    |   0.10879101596771364 | requests_per_second | Available |
+| Average latency |   0.19410938993549337 | seconds             | Available |
+| Error rate      |                   0.0 | percent             | Available |
+
+Unavailable metrics: None.
+
+## 4. Test Input
+
+```text
+Analyze all five live telemetry metrics. Identify performance concerns and provide evidence-based recommendations. Include evidence for every available metric. Do not modify infrastructure.
+```
+
+## 5. Model Output
+
+**Status:** healthy
+
+**Observation:**
+
+The application is operating with very low CPU and memory utilization and a negligible request rate, indicating underutilization. The average latency of approximately 0.188 seconds may affect user experience depending on the application's performance targets.
+
+**Evidence:**
+
+| Metric       |        Observed Value | Unit                | Time Window |
+| ------------ | --------------------: | ------------------- | ----------- |
+| cpu_usage    | 0.0009124183648761034 | cpu_cores           | 5m          |
+| memory_usage |            35315712.0 | bytes               | 5m          |
+| request_rate |    0.1122976449078282 | requests_per_second | 5m          |
+| avg_latency  |    0.1880488786250041 | seconds             | 5m          |
+| error_rate   |                   0.0 | percent             | 5m          |
+
+**Possible Causes:**
+
+1. Network or DNS resolution delays affecting request response time.
+2. Slow database queries or lack of indexing.
+3. Inefficient application code or blocking operations.
+4. External service calls with high latency.
+5. Resource provisioning may need further assessment under peak traffic.
+
+**Recommendations:**
+
+1. Enable distributed tracing and profiling to identify the source of latency.
+2. Review and optimize database queries where applicable.
+3. Compare observed latency against defined application SLA targets.
+4. Assess resource utilization and cost using workload trends before considering scaling changes.
+5. Extend monitoring to include network latency, database response times, and external API performance.
+
+All recommendations require human approval.
+
+**Missing Information:**
+
+- Defined latency, CPU, memory, and request-rate thresholds or SLAs.
+- Network latency and DNS resolution metrics.
+- Database query performance information.
+- External service call latency data.
+- User experience metrics or business impact analysis.
+
+**Limitations:**
+
+- Only five high-level metrics are available.
+- No application SLA or expected traffic-pattern information was supplied.
+- Telemetry covers a five-minute window and may not represent longer-term trends.
+
+## 6. Pydantic Validation Results
+
+The model-generated response was checked against the normalized raw telemetry.
+
+```json
+{
+    "valid": true,
+    "errors": []
+}
+```
+
+**Validation checks:**
+
+- All five evidence metric names were accepted.
+- Evidence values matched the telemetry snapshot passed to the validator.
+- Units were validated.
+- Time windows were validated.
+- Recommendation human-approval requirements were satisfied.
+- No schema or evidence validation errors were returned.
+
+## 7. Final Test Result
+
+**Result: PASS**
+
+The end-to-end pipeline successfully completed:
+
+1. Prometheus telemetry collection.
+2. Telemetry normalization.
+3. Groq GPT-OSS 20B analysis.
+4. Structured JSON response generation.
+5. Pydantic schema validation.
+6. Evidence validation against raw telemetry.
+
+**Final Validation:** `valid = true`
+**Validation Errors:** `0`
+**Unavailable Metrics:** `0`
+
+## 8. Important Notes
+
+The healthy status is the model's classification based on the available telemetry. Formal performance thresholds and SLAs have not yet been established.
+
+The model generated recommendations only. No infrastructure modification, restart, scaling, or deployment operation was executed during this test.
+
+**Evidence File:** `test_case_01_normal_load.txt`
+**Project:** AetherForge — Milestone 2

@@ -1,0 +1,100 @@
+# AETHERFORGE — TEST CASE 02: CONTROLLED HIGH LATENCY
+
+**Project:** AetherForge — Cloud Integrated Agentic AI  
+**Test:** TC-02 High Latency  
+**Model:** GPT-OSS 20B via Groq  
+**Telemetry Source:** Prometheus  
+**Application:** Flask  
+**Validator:** Pydantic  
+**Time Window:** 5 minutes
+
+## 1. Test Objective
+
+Verify that the system collects increased application latency under controlled workload, analyzes the available telemetry, and validates the model-generated evidence.
+
+## 2. Load Generation
+
+Executed 30 application requests using a controlled processing duration of 1 second per request.
+
+Endpoint:
+
+`http://localhost:8000/api/work?duration=1`
+
+Result: 30/30 requests completed successfully.
+
+## 3. Prometheus Telemetry
+
+| Metric | Observed Value | Unit |
+|---|---:|---|
+| CPU usage | 0.0008071194957959601 | cpu_cores |
+| Memory usage | 35315712.0 | bytes |
+| Request rate | 0.10527645597338611 | requests_per_second |
+| Average latency | 1.0005208211666436 | seconds |
+| Error rate | 0.0 | percent |
+
+All five metrics were available.
+
+## 4. Normal vs Controlled Latency
+
+| Measurement | Average latency |
+|---|---:|
+| Earlier normal-load measurement | 0.194109 seconds |
+| Controlled high-latency measurement | 1.000521 seconds |
+
+The controlled workload produced approximately 5.15 times the earlier average latency.
+
+The agent subsequently collected a fresh measurement of 0.9682496954515778 seconds.
+
+## 5. Test Input
+
+Analyze the current telemetry carefully. Identify the increased average latency, compare it with normal performance if the baseline is supplied, and provide evidence-based recommendations. Do not modify infrastructure.
+
+## 6. Agent Response
+
+**Status:** insufficient_data
+
+**Observation:**
+
+Unable to determine if the current average latency of 0.968 seconds represents an increase over normal performance because no baseline latency value was provided.
+
+**Evidence:**
+
+| Metric | Observed Value | Unit | Time Window |
+|---|---:|---|---|
+| avg_latency | 0.9682496954515778 | seconds | 5m |
+
+**Missing Information:**
+- Baseline average latency value for comparison.
+
+**Limitations:**
+- No baseline latency data prevents assessment of whether the observed latency is elevated.
+
+The model did not generate recommendations or possible causes in this response.
+
+## 7. Pydantic Validation
+
+```json
+{
+    "valid": true,
+    "errors": []
+}
+```
+
+The evidence passed validation against the telemetry snapshot used by the agent.
+
+## 8. Final Test Result
+
+**Result: PASS — Evidence validation and insufficient-data handling demonstrated.**
+
+- Controlled latency increase observed.
+- Agent collected fresh latency telemetry.
+- Agent reported missing baseline information.
+- Evidence validation passed.
+- No infrastructure modification was executed.
+
+## 9. Limitation and Future Improvement
+
+The previous normal-load measurement was not supplied to the agent as baseline context. A future test should provide the baseline explicitly so the agent can compare normal and high-latency measurements and make an evidence-backed warning classification.
+
+**Evidence File:** `test_case_02_high_latency.txt`  
+**Project:** AetherForge — Milestone 2
