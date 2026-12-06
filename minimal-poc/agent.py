@@ -47,8 +47,7 @@ Each evidence item must contain:
 metric, observed_value, unit, time_window.
 
 Each recommendation must contain:
-action, risk, requires_human_approval.
-
+action, reason, risk, requires_human_approval.
 Allowed risk:
 low, medium, high.
 

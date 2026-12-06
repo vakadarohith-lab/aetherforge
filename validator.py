@@ -1,7 +1,13 @@
-
+﻿
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 import math
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    ValidationError,
+    model_validator,
+)
 
 
 # 1. Allowed telemetry metrics
@@ -13,6 +19,7 @@ ALLOWED_METRICS = {
     "error_rate",
 }
 
+
 # 2. Allowed time windows
 ALLOWED_TIME_WINDOWS = {
     "5m",
@@ -21,7 +28,7 @@ ALLOWED_TIME_WINDOWS = {
 }
 
 
-# 3. Normalize Sandhya's controller output
+# 3. Normalize Sandyaa's controller output
 def normalize_telemetry_output(agent_output):
     if not isinstance(agent_output, dict):
         raise ValueError("Agent output must be a dictionary")
@@ -72,7 +79,7 @@ def normalize_telemetry_output(agent_output):
         raw_outputs[metric] = {
             "observed_value": float(value),
             "unit": unit,
-            "time_window": time_range
+            "time_window": time_range,
         }
 
     return raw_outputs
@@ -90,10 +97,14 @@ class Evidence(BaseModel):
     @model_validator(mode="after")
     def validate_evidence(self):
         if self.metric not in ALLOWED_METRICS:
-            raise ValueError(f"Unauthorized metric: {self.metric}")
+            raise ValueError(
+                f"Unauthorized metric: {self.metric}"
+            )
 
         if not math.isfinite(self.observed_value):
-            raise ValueError("Evidence value must be finite")
+            raise ValueError(
+                "Evidence value must be finite"
+            )
 
         if self.time_window not in ALLOWED_TIME_WINDOWS:
             raise ValueError(
@@ -107,10 +118,12 @@ class Evidence(BaseModel):
 
 
 # 5. Recommendation structure
+# Canonical schema approved by Rohith
 class Recommendation(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     action: str
+    reason: str
     risk: Literal["low", "medium", "high"]
     requires_human_approval: Literal[True]
 
@@ -124,7 +137,7 @@ class AgentResponse(BaseModel):
         "warning",
         "critical",
         "insufficient_data",
-        "blocked"
+        "blocked",
     ]
 
     observation: str
@@ -138,7 +151,7 @@ class AgentResponse(BaseModel):
 # 7. Validate evidence against raw telemetry
 def validate_evidence_against_raw(
     item: Evidence,
-    raw_tool_outputs: dict
+    raw_tool_outputs: dict,
 ) -> None:
 
     if item.metric not in raw_tool_outputs:
@@ -156,7 +169,7 @@ def validate_evidence_against_raw(
     required_fields = {
         "observed_value",
         "unit",
-        "time_window"
+        "time_window",
     }
 
     if not required_fields.issubset(raw_metric):
@@ -193,10 +206,11 @@ def validate_evidence_against_raw(
         )
 
 
+
 # 8. Anti-hallucination validator
 def validate_agent_response(
     model_output: str | dict,
-    raw_tool_outputs: dict
+    raw_tool_outputs: dict,
 ) -> dict:
 
     try:
@@ -208,24 +222,82 @@ def validate_agent_response(
         if not isinstance(raw_tool_outputs, dict):
             raise ValueError("Raw tool outputs must be a dictionary")
 
+        # Validate raw telemetry metric names
+        for metric in raw_tool_outputs:
+            if metric not in ALLOWED_METRICS:
+                raise ValueError(
+                    f"Unauthorized raw telemetry metric: {metric}"
+                )
+        # Reject healthy status when required quality metrics are unavailable.
+        required_quality_metrics = {
+            "avg_latency",
+            "error_rate"
+        }
+
+        unavailable_quality_metrics = (
+            required_quality_metrics - set(raw_tool_outputs.keys())
+        )
+
+        if (
+            response.status == "healthy"
+            and unavailable_quality_metrics
+        ):
+            raise ValueError(
+                "Status cannot be healthy when required metrics "
+                "are unavailable: "
+                + ", ".join(sorted(unavailable_quality_metrics))
+            )
+
+        # Allow empty evidence only when no telemetry is available
+        # and the agent reports insufficient_data
+        if not response.evidence:
+            if not (
+                response.status == "insufficient_data"
+                and not raw_tool_outputs
+            ):
+                raise ValueError("Evidence list cannot be empty")
+
+        # Reject duplicate evidence metrics
+        evidence_metrics = [
+            item.metric for item in response.evidence
+        ]
+
+        if len(evidence_metrics) != len(set(evidence_metrics)):
+            raise ValueError(
+                "Duplicate evidence metrics are not allowed"
+            )
+
+        # Require evidence for every available raw metric
+        missing_metrics = (
+            set(raw_tool_outputs.keys()) - set(evidence_metrics)
+        )
+
+        if missing_metrics:
+            raise ValueError(
+                "Missing evidence for available metrics: "
+                f"{sorted(missing_metrics)}"
+            )
+
+        # Validate every evidence item against raw telemetry
         for item in response.evidence:
             validate_evidence_against_raw(
                 item,
-                raw_tool_outputs
+                raw_tool_outputs,
             )
 
         return {
             "valid": True,
             "result": response.model_dump(),
-            "errors": []
+            "errors": [],
         }
 
     except (ValidationError, ValueError, TypeError) as exc:
         return {
             "valid": False,
             "result": None,
-            "errors": [str(exc)]
+            "errors": [str(exc)],
         }
+
 
 
 # 9. Local self-check
@@ -235,7 +307,7 @@ if __name__ == "__main__":
         "cpu_usage": {
             "observed_value": 75.5,
             "unit": "%",
-            "time_window": "5m"
+            "time_window": "5m",
         }
     }
 
@@ -247,7 +319,7 @@ if __name__ == "__main__":
                 "metric": "cpu_usage",
                 "observed_value": 75.5,
                 "unit": "%",
-                "time_window": "5m"
+                "time_window": "5m",
             }
         ],
         "possible_causes": [
@@ -256,19 +328,20 @@ if __name__ == "__main__":
         "recommendations": [
             {
                 "action": "Review CPU utilization.",
+                "reason": "CPU usage is elevated.",
                 "risk": "low",
-                "requires_human_approval": True
+                "requires_human_approval": True,
             }
         ],
         "missing_information": [],
         "limitations": [
             "Read-only telemetry analysis."
-        ]
+        ],
     }
 
     result = validate_agent_response(
         sample_response,
-        sample_raw_outputs
+        sample_raw_outputs,
     )
 
     print("VALIDATOR SELF-CHECK")

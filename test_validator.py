@@ -1,152 +1,148 @@
 
 import copy
-import json
+import unittest
 
 from validator import validate_agent_response
 
 
-# 1. Simulated normalized raw tool output
-# This is test data, NOT live Prometheus telemetry.
-raw_outputs = {
-    "cpu_usage": {
-        "observed_value": 88.4,
-        "unit": "percent",
-        "time_window": "5m"
-    },
-    "avg_latency": {
-        "observed_value": 820.0,
-        "unit": "ms",
-        "time_window": "5m"
-    }
-}
+class ValidatorCanonicalTests(unittest.TestCase):
 
-
-# 2. Valid response
-valid_response = {
-    "status": "warning",
-    "observation": "CPU and latency are elevated.",
-    "evidence": [
-        {
-            "metric": "cpu_usage",
-            "observed_value": 88.4,
-            "unit": "percent",
-            "time_window": "5m"
-        },
-        {
-            "metric": "avg_latency",
-            "observed_value": 820.0,
-            "unit": "ms",
-            "time_window": "5m"
+    def setUp(self):
+        # Simulated normalized telemetry (not live Prometheus data)
+        self.raw_outputs = {
+            "cpu_usage": {
+                "observed_value": 88.4,
+                "unit": "percent",
+                "time_window": "5m"
+            },
+            "avg_latency": {
+                "observed_value": 820.0,
+                "unit": "ms",
+                "time_window": "5m"
+            }
         }
-    ],
-    "possible_causes": [
-        "Increased application workload"
-    ],
-    "recommendations": [
-        {
-            "action": "Investigate application bottlenecks.",
-            "risk": "low",
-            "requires_human_approval": True
+
+        self.response = {
+            "status": "warning",
+            "observation": "CPU and latency are elevated.",
+            "evidence": [
+                {
+                    "metric": "cpu_usage",
+                    "observed_value": 88.4,
+                    "unit": "percent",
+                    "time_window": "5m"
+                },
+                {
+                    "metric": "avg_latency",
+                    "observed_value": 820.0,
+                    "unit": "ms",
+                    "time_window": "5m"
+                }
+            ],
+            "possible_causes": [
+                "Increased application workload"
+            ],
+            "recommendations": [
+                {
+                    "action": "Investigate application bottlenecks.",
+                    "reason": "CPU and latency are elevated.",
+                    "risk": "low",
+                    "requires_human_approval": True
+                }
+            ],
+            "missing_information": [],
+            "limitations": [
+                "Read-only telemetry analysis."
+            ]
         }
-    ],
-    "missing_information": [],
-    "limitations": [
-        "Read-only telemetry analysis."
-    ]
-}
 
+    def validate(self, response, raw=None):
+        if raw is None:
+            raw = self.raw_outputs
+        return validate_agent_response(response, raw)
 
-def run_test(name, response, expected):
-    result = validate_agent_response(response, raw_outputs)
+    # TEST 1: Valid evidence accepted
+    def test_valid_evidence_passes(self):
+        self.assertTrue(
+            self.validate(self.response)["valid"]
+        )
 
-    passed = result["valid"] == expected
+    # TEST 2: Fabricated evidence rejected
+    def test_fabricated_evidence_is_rejected(self):
+        bad = copy.deepcopy(self.response)
+        bad["evidence"][0]["observed_value"] = 99.9
+        self.assertFalse(self.validate(bad)["valid"])
 
-    print(f"\n{name}: {'PASS' if passed else 'FAIL'}")
+    # TEST 3: Human approval false rejected
+    def test_approval_false_is_rejected(self):
+        bad = copy.deepcopy(self.response)
+        bad["recommendations"][0][
+            "requires_human_approval"
+        ] = False
+        self.assertFalse(self.validate(bad)["valid"])
 
-    if result["errors"]:
-        print("Validation error:", result["errors"])
+    # TEST 4: Unauthorized metric rejected
+    def test_unauthorized_metric_is_rejected(self):
+        bad = copy.deepcopy(self.response)
+        bad["evidence"][0]["metric"] = "disk_usage"
+        self.assertFalse(self.validate(bad)["valid"])
 
-    return passed
+    # TEST 5: Unauthorized time window rejected
+    def test_unauthorized_time_window_is_rejected(self):
+        bad = copy.deepcopy(self.response)
+        bad["evidence"][0]["time_window"] = "10m"
+        self.assertFalse(self.validate(bad)["valid"])
+
+    # TEST 6: Incorrect unit rejected
+    def test_unit_mismatch_is_rejected(self):
+        bad = copy.deepcopy(self.response)
+        bad["evidence"][0]["unit"] = "seconds"
+        self.assertFalse(self.validate(bad)["valid"])
+
+    # TEST 7: Duplicate evidence rejected
+    def test_duplicate_evidence_metric_is_rejected(self):
+        bad = copy.deepcopy(self.response)
+        bad["evidence"].append(
+            copy.deepcopy(bad["evidence"][0])
+        )
+        self.assertFalse(self.validate(bad)["valid"])
+
+    # TEST 8: Empty evidence rejected when telemetry exists
+    def test_empty_evidence_is_rejected(self):
+        bad = copy.deepcopy(self.response)
+        bad["evidence"] = []
+        self.assertFalse(self.validate(bad)["valid"])
+
+    # TEST 9: Missing available metric evidence rejected
+    def test_missing_available_metric_evidence_is_rejected(self):
+        bad = copy.deepcopy(self.response)
+        bad["evidence"] = [bad["evidence"][0]]
+        self.assertFalse(self.validate(bad)["valid"])
+
+    # TEST 10: Missing recommendation reason rejected
+    def test_missing_reason_is_rejected(self):
+        bad = copy.deepcopy(self.response)
+        del bad["recommendations"][0]["reason"]
+        self.assertFalse(self.validate(bad)["valid"])
+
+    # TEST 11: Missing human approval field rejected
+    def test_human_approval_true_is_required(self):
+        bad = copy.deepcopy(self.response)
+        del bad["recommendations"][0][
+            "requires_human_approval"
+        ]
+        self.assertFalse(self.validate(bad)["valid"])
+
+    # TEST 12: No telemetry allows insufficient_data
+    def test_no_available_telemetry_allows_insufficient_data_without_evidence(self):
+        response = copy.deepcopy(self.response)
+        response["status"] = "insufficient_data"
+        response["evidence"] = []
+        response["recommendations"] = []
+
+        result = self.validate(response, {})
+        self.assertTrue(result["valid"])
 
 
 if __name__ == "__main__":
-
-    results = []
-
-    # TEST 1: Valid evidence accepted
-    results.append(
-        run_test(
-            "TEST 1 - Valid evidence",
-            valid_response,
-            True
-        )
-    )
-
-    # TEST 2: Fabricated value rejected
-    fake_response = copy.deepcopy(valid_response)
-    fake_response["evidence"][0]["observed_value"] = 99.9
-
-    results.append(
-        run_test(
-            "TEST 2 - Fabricated evidence",
-            fake_response,
-            False
-        )
-    )
-
-    # TEST 3: Human approval false rejected
-    unsafe_response = copy.deepcopy(valid_response)
-    unsafe_response["recommendations"][0][
-        "requires_human_approval"
-    ] = False
-
-    results.append(
-        run_test(
-            "TEST 3 - Human approval enforcement",
-            unsafe_response,
-            False
-        )
-    )
-
-    # TEST 4: Unauthorized metric rejected
-    bad_metric_response = copy.deepcopy(valid_response)
-    bad_metric_response["evidence"][0]["metric"] = "disk_usage"
-
-    results.append(
-        run_test(
-            "TEST 4 - Unauthorized metric",
-            bad_metric_response,
-            False
-        )
-    )
-
-    # TEST 5: Unauthorized time window rejected
-    bad_window_response = copy.deepcopy(valid_response)
-    bad_window_response["evidence"][0]["time_window"] = "10m"
-
-    results.append(
-        run_test(
-            "TEST 5 - Unauthorized time window",
-            bad_window_response,
-            False
-        )
-    )
-
-    # TEST 6: Incorrect unit rejected
-    bad_unit_response = copy.deepcopy(valid_response)
-    bad_unit_response["evidence"][0]["unit"] = "seconds"
-
-    results.append(
-        run_test(
-            "TEST 6 - Unit mismatch",
-            bad_unit_response,
-            False
-        )
-    )
-
-    print("\n------------------------------")
-    print(f"TOTAL: {sum(results)}/{len(results)} TESTS PASSED")
-    print("------------------------------")
-
-    if not all(results):
-        raise SystemExit(1)
+    unittest.main(verbosity=2)
